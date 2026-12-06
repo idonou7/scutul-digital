@@ -76,11 +76,6 @@
   <!-- Container Toast (fără alert()) -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
-  <!-- Banner stare conexiune -->
-  <div id="firebase-status-banner" class="hidden bg-amberBg border-b border-amber-200 px-4 py-2 text-xs sm:text-sm text-amber-900 text-center font-medium no-print">
-    Se conectează la serverul clasei...
-  </div>
-
   <!-- =========================================================
        VIEW 1: LOBBY (ECRAN DE START)
        ========================================================= -->
@@ -283,13 +278,13 @@
             class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-royal text-white shadow-sm transition">
             <span class="w-4 h-4" data-icon="globe"></span>
             <span>Cazul 1 · Browser</span>
-            <span id="case1-progress-mini" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/20 font-mono">0/9</span>
+            <span id="case1-progress-mini" class="text-[11px] px-1.5 py-0.5 rounded-md bg-white/20 font-mono">0/5</span>
           </button>
           <button id="s-nav-2" type="button" onclick="selectStudentSection('case2')"
             class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
             <span class="w-4 h-4" data-icon="messageSquare"></span>
             <span>Cazul 2 · Chat</span>
-            <span id="case2-progress-mini" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono">0/9</span>
+            <span id="case2-progress-mini" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono">0/4</span>
           </button>
           <button id="s-nav-3" type="button" onclick="selectStudentSection('case3')"
             class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
@@ -449,9 +444,14 @@
             <span class="w-3.5 h-3.5" data-icon="qrCode"></span>
             <span>Cod QR</span>
           </button>
+          <button type="button" onclick="openSyncConfigModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            <span class="w-3.5 h-3.5 text-royal" data-icon="link"></span>
+            <span>Sincronizare Live</span>
+          </button>
           <button type="button" onclick="loadDemoExamples()"
             class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-            Date Demo
+            Exemple
           </button>
           <button type="button" onclick="openResetModal()"
             class="px-3 py-1.5 rounded-xl bg-dangerBg border border-red-200 hover:bg-red-100 text-dangerEdu text-xs font-semibold transition">
@@ -672,14 +672,49 @@
   </div>
 
   <!-- =========================================================
-       LOGICA APLICAȚIEI, ICONIȚE SVG LUCIDE, QR & FIREBASE
+       MODAL: CONFIGURARE SINCRONIZARE LIVE (DOAR PROFESOR)
        ========================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <div id="modal-sync-config" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="edu-card max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 text-royal" data-icon="link"></span>
+          <h3 class="font-display font-bold text-lg text-ink">Configurare Sincronizare Live</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-sync-config')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <span class="w-4 h-4 block" data-icon="x"></span>
+        </button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        Lipește URL-ul bazei tale <strong>Firebase Realtime Database</strong> pentru sincronizare instantă între laptop și telefoanele elevilor. Linkul din Codul QR va include automat această adresă.
+      </p>
+      <div>
+        <label for="input-sync-db-url" class="block text-xs font-semibold text-slate-700 mb-1.5">URL Firebase Realtime Database</label>
+        <input id="input-sync-db-url" type="url"
+          placeholder="https://scutul-digital-xxxxx-default-rtdb.europe-west1.firebasedatabase.app"
+          class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 font-mono text-xs text-ink focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-sync-config')"
+          class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+          Anulează
+        </button>
+        <button type="button" onclick="saveSyncConfig()"
+          class="px-4 py-2 rounded-xl bg-royal hover:bg-royalDark text-white text-xs font-semibold shadow-sm">
+          Salvează și reconectează
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LOGICA APLICAȚIEI, ICONIȚE SVG LUCIDE, QR & SINCRONIZARE LIVE
+       ========================================================= -->
+  <script>
+    // =========================================================
+    // CONFIGURARE SINCRONIZARE MULTI-DISPOZITIV (GITHUB PAGES)
+    // =========================================================
+    const FIREBASE_DB_URL = "https://console.firebase.google.com/u/2/project/scut-digital/database/scut-digital-default-rtdb/data/~2F"; // Lipește aici URL-ul bazei tale Firebase Realtime Database (ex: "https://scutul-digital-xxxxx-default-rtdb.europe-west1.firebasedatabase.app")
 
     // ---------------------------------------------------------
     // 1. DICȚIONAR INTERN DE ICONIȚE SVG LUCIDE (FĂRĂ EMOJI)
@@ -741,14 +776,14 @@
     }
 
     // ---------------------------------------------------------
-    // 2. CONFIGURARE FIREBASE & STARE GLOBALĂ
+    // 2. MOTOR SINCRONIZARE REAL-TIME (FIREBASE REST + SSE + POLLING + LOCAL)
     // ---------------------------------------------------------
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'scutul-digital-clasa5';
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let firebaseReady = false;
-    let localFallbackId = 'local-' + Math.random().toString(36).slice(2, 10);
+    let activeDbUrl = (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+    let clientId = localStorage.getItem('scutul_client_id');
+    if (!clientId) {
+      clientId = 'u-' + Math.random().toString(36).slice(2, 11);
+      localStorage.setItem('scutul_client_id', clientId);
+    }
 
     let currentRole = 'lobby';
     let currentRoom = 'CLASA5';
@@ -757,102 +792,166 @@
 
     let roomState = {
       activeSequence: 1,
-      timerSeconds: 600,
-      timerRunning: false,
-      timerUpdatedAt: Date.now()
+      running: false,
+      remainingAtUpdate: 600,
+      updatedAt: Date.now(),
+      totalSeconds: 600
     };
     let allSubmissions = [];
 
-    let unsubRoom = null;
-    let unsubSubs = null;
+    let sseSource = null;
+    let pollInterval = null;
     let localTimerTick = null;
+    let bcChannel = null;
 
-    // Stare explorare cazuri (fără punctaj)
-    const case1Inspected = {};
+    // Stare explorare cazuri (elevul caută doar elementele dubioase)
+    const case1FoundSuspicious = {};
     let case1SelectedId = null;
-    const case2Inspected = {};
+    const case2FoundDangerous = {};
     let case2SelectedId = null;
 
-    async function initFirebase() {
-      const banner = document.getElementById('firebase-status-banner');
+    function resolveActiveDbUrl() {
       try {
-        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-          banner.textContent = 'Mod demo local activ (fără server Firebase conectat). Funcționalitățile rulează local în această fereastră.';
-          banner.classList.remove('hidden');
+        const params = new URLSearchParams(window.location.search);
+        const dbParam = (params.get('db') || '').trim().replace(/\/+$/, '');
+        if (dbParam && /^https:\/\/.+\.firebaseio\.com$|^https:\/\/.+\.firebasedatabase\.app$/i.test(dbParam)) {
+          localStorage.setItem('scutul_firebase_db_url', dbParam);
+          activeDbUrl = dbParam;
           return;
         }
-        const firebaseConfig = typeof __firebase_config === 'string'
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
+      } catch (e) { /* ignore */ }
 
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-        firebaseReady = true;
-        banner.classList.add('hidden');
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        banner.textContent = 'Conexiunea live nu este disponibilă momentan. Aplicația rulează în mod local.';
-        banner.classList.remove('hidden');
-      }
-    }
-
-    function subscribeToRoom(roomCode) {
-      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-      if (unsubSubs) { unsubSubs(); unsubSubs = null; }
-
-      if (!firebaseReady || !currentUser || !db) {
-        syncRoomUI();
-        renderAllDataViews();
+      if (FIREBASE_DB_URL && FIREBASE_DB_URL.trim()) {
+        activeDbUrl = FIREBASE_DB_URL.trim().replace(/\/+$/, '');
         return;
       }
 
-      const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode);
-      unsubRoom = onSnapshot(
-        roomDocRef,
-        (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            roomState = {
-              activeSequence: data.activeSequence || 1,
-              timerSeconds: typeof data.timerSeconds === 'number' ? data.timerSeconds : 600,
-              timerRunning: !!data.timerRunning,
-              timerUpdatedAt: data.timerUpdatedAt || Date.now()
-            };
-          } else {
-            roomState = { activeSequence: 1, timerSeconds: 600, timerRunning: false, timerUpdatedAt: Date.now() };
-          }
-          syncRoomUI();
-        },
-        (error) => console.error('Room snapshot error:', error)
-      );
-
-      const subsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
-      unsubSubs = onSnapshot(
-        subsColRef,
-        (snapshot) => {
-          const list = [];
-          snapshot.forEach((docSnap) => {
-            const d = docSnap.data();
-            if ((d.roomCode || '').toUpperCase() === roomCode.toUpperCase()) {
-              list.push({ id: docSnap.id, ...d });
-            }
-          });
-          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          allSubmissions = list;
-          renderAllDataViews();
-        },
-        (error) => console.error('Submissions snapshot error:', error)
-      );
+      const saved = (localStorage.getItem('scutul_firebase_db_url') || '').trim().replace(/\/+$/, '');
+      if (saved) activeDbUrl = saved;
     }
+
+    function getLocalStorageKey(roomCode) {
+      return `scutul_digital_room_${roomCode.toUpperCase()}`;
+    }
+
+    function readLocalRoom(roomCode) {
+      try {
+        const raw = localStorage.getItem(getLocalStorageKey(roomCode));
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+
+    function writeLocalRoom(roomCode, data) {
+      try {
+        localStorage.setItem(getLocalStorageKey(roomCode), JSON.stringify(data));
+        if (bcChannel) bcChannel.postMessage({ type: 'room_update', roomCode });
+      } catch (e) { /* ignore */ }
+    }
+
+    function applyRoomSnapshot(data) {
+      if (data && data.timer) {
+        roomState = {
+          activeSequence: data.timer.activeSequence || 1,
+          running: !!data.timer.running,
+          remainingAtUpdate: typeof data.timer.remainingAtUpdate === 'number' ? data.timer.remainingAtUpdate : 600,
+          updatedAt: data.timer.updatedAt || Date.now(),
+          totalSeconds: data.timer.totalSeconds || 600
+        };
+      } else {
+        roomState = {
+          activeSequence: 1,
+          running: false,
+          remainingAtUpdate: 600,
+          updatedAt: Date.now(),
+          totalSeconds: 600
+        };
+      }
+
+      const postsObj = (data && data.posts) ? data.posts : {};
+      const list = Object.keys(postsObj)
+        .filter(k => postsObj[k] && typeof postsObj[k] === 'object')
+        .map(k => ({ id: k, ...postsObj[k] }));
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      allSubmissions = list;
+
+      syncRoomUI();
+      renderAllDataViews();
+    }
+
+    async function fetchRoomFromFirebase(roomCode) {
+      if (!activeDbUrl) return;
+      try {
+        const res = await fetch(`${activeDbUrl}/rooms/${encodeURIComponent(roomCode)}.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        applyRoomSnapshot(data || {});
+      } catch (err) {
+        console.error('Firebase fetch error:', err);
+      }
+    }
+
+    function stopRoomSync() {
+      if (sseSource) { sseSource.close(); sseSource = null; }
+      if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+      if (bcChannel) { bcChannel.close(); bcChannel = null; }
+    }
+
+    function subscribeToRoom(roomCode) {
+      stopRoomSync();
+      const normalizedRoom = roomCode.toUpperCase();
+
+      if (activeDbUrl) {
+        fetchRoomFromFirebase(normalizedRoom);
+
+        try {
+          sseSource = new EventSource(`${activeDbUrl}/rooms/${encodeURIComponent(normalizedRoom)}.json`);
+          const onSseChange = () => fetchRoomFromFirebase(normalizedRoom);
+          sseSource.addEventListener('put', onSseChange);
+          sseSource.addEventListener('patch', onSseChange);
+        } catch (e) {
+          console.error('SSE init error:', e);
+        }
+
+        // Polling de siguranță la 2.5 secunde
+        pollInterval = setInterval(() => {
+          fetchRoomFromFirebase(normalizedRoom);
+        }, 2500);
+      } else {
+        // Sincronizare locală prin BroadcastChannel + localStorage
+        const localData = readLocalRoom(normalizedRoom);
+        applyRoomSnapshot(localData || {});
+
+        if (typeof BroadcastChannel !== 'undefined') {
+          bcChannel = new BroadcastChannel(`scutul_room_${normalizedRoom}`);
+          bcChannel.onmessage = () => {
+            const updated = readLocalRoom(normalizedRoom);
+            applyRoomSnapshot(updated || {});
+          };
+        }
+        pollInterval = setInterval(() => {
+          const updated = readLocalRoom(normalizedRoom);
+          if (updated) applyRoomSnapshot(updated);
+        }, 2500);
+      }
+    }
+
+    window.openSyncConfigModal = function () {
+      document.getElementById('input-sync-db-url').value = activeDbUrl || '';
+      openModal('modal-sync-config');
+    };
+
+    window.saveSyncConfig = function () {
+      const val = document.getElementById('input-sync-db-url').value.trim().replace(/\/+$/, '');
+      activeDbUrl = val;
+      if (val) localStorage.setItem('scutul_firebase_db_url', val);
+      else localStorage.removeItem('scutul_firebase_db_url');
+      closeModal('modal-sync-config');
+      subscribeToRoom(currentRoom);
+      showToast(val ? 'Sincronizarea live a fost activată!' : 'Sincronizarea externă a fost dezactivată.', 'success');
+    };
 
     // ---------------------------------------------------------
     // 3. MODUL COD QR (qrcode-generator) & PRECOMPLETARE URL
@@ -861,6 +960,9 @@
       try {
         const base = window.location.href.split('?')[0].split('#')[0];
         const params = new URLSearchParams({ rol: 'elev', camera: roomCode });
+        if (activeDbUrl && activeDbUrl !== (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '')) {
+          params.set('db', activeDbUrl);
+        }
         return `${base}?${params.toString()}`;
       } catch {
         return `https://scutul-digital.ro/?rol=elev&camera=${encodeURIComponent(roomCode)}`;
@@ -888,10 +990,8 @@
       document.getElementById('qr-room-code-display').textContent = roomCode;
       const defaultUrl = buildDefaultJoinUrl(roomCode);
       const customInp = document.getElementById('qr-custom-url');
-      if (!customInp.value.trim()) {
-        customInp.value = defaultUrl;
-      }
-      renderQrSvgInto(document.getElementById('qr-svg-container'), customInp.value.trim() || defaultUrl);
+      customInp.value = defaultUrl;
+      renderQrSvgInto(document.getElementById('qr-svg-container'), defaultUrl);
       openModal('modal-qr');
     };
 
@@ -959,9 +1059,9 @@
     }
 
     function getDisplaySeconds() {
-      if (!roomState.timerRunning) return Math.max(0, roomState.timerSeconds);
-      const elapsed = Math.floor((Date.now() - (roomState.timerUpdatedAt || Date.now())) / 1000);
-      return Math.max(0, roomState.timerSeconds - elapsed);
+      if (!roomState.running) return Math.max(0, roomState.remainingAtUpdate);
+      const elapsed = Math.max(0, Math.floor((Date.now() - (roomState.updatedAt || Date.now())) / 1000));
+      return Math.max(0, roomState.remainingAtUpdate - elapsed);
     }
 
     function formatTime(sec) {
@@ -1020,8 +1120,8 @@
 
       const tBtn = document.getElementById('btn-t-timer-toggle');
       if (tBtn) {
-        tBtn.textContent = roomState.timerRunning ? 'Pauză' : 'Start';
-        tBtn.className = roomState.timerRunning
+        tBtn.textContent = roomState.running ? 'Pauză' : 'Start';
+        tBtn.className = roomState.running
           ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amberEdu hover:bg-amber-700 text-white text-xs font-semibold transition'
           : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emeraldEdu hover:bg-emerald-700 text-white text-xs font-semibold transition';
       }
@@ -1043,8 +1143,7 @@
     }
 
     window.returnToLobby = function () {
-      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-      if (unsubSubs) { unsubSubs(); unsubSubs = null; }
+      stopRoomSync();
       showView('lobby');
     };
 
@@ -1194,23 +1293,38 @@
     }
 
     function getCase1Outline(id) {
-      const rec = case1Inspected[id];
+      const isFound = !!case1FoundSuspicious[id];
       const isSel = case1SelectedId === id;
-      if (rec) {
-        return CASE1_ELEMENTS[id].isSuspicious
-          ? 'ring-2 ring-dangerEdu ring-offset-1'
-          : 'ring-2 ring-emeraldEdu ring-offset-1';
+      if (isFound) {
+        return 'ring-2 ring-dangerEdu ring-offset-1';
+      }
+      if (isSel && !CASE1_ELEMENTS[id].isSuspicious) {
+        return 'ring-2 ring-emeraldEdu ring-offset-1';
       }
       return isSel ? 'ring-2 ring-royal ring-offset-1' : 'hover:ring-2 hover:ring-royal/50';
     }
 
     function renderCase1(container) {
-      const analyzedCount = Object.keys(case1Inspected).length;
-      document.getElementById('case1-progress-mini').textContent = `${analyzedCount}/9`;
+      const foundCount = Object.keys(case1FoundSuspicious).length;
+      const totalSuspicious = 5;
+      document.getElementById('case1-progress-mini').textContent = `${foundCount}/${totalSuspicious}`;
+
+      let completionHtml = '';
+      if (foundCount === totalSuspicious) {
+        completionHtml = `
+          <div class="mt-4 p-4 rounded-xl bg-emeraldBg border border-emerald-300 flex items-start gap-3">
+            ${icon('checkCircle', 'w-5 h-5 text-emeraldEdu mt-0.5')}
+            <div>
+              <div class="font-display font-bold text-sm text-emeraldEdu">Felicitări! Ai găsit toate cele 5 indicii dubioase din Cazul 1.</div>
+              <p class="text-xs text-ink mt-0.5">Acum folosește formularul din dreapta (sau de jos pe telefon) pentru a trimite pericolul descoperit (O1) sau o regulă (O2) pe Tabla Clasei.</p>
+            </div>
+          </div>
+        `;
+      }
 
       let feedbackHtml = `
         <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-muted text-center">
-          Apasă pe orice element din fereastra browserului (bara URL, meniul site-ului, cardul de joc, pop-up-ul suprapus) pentru a-l inspecta.
+          Apasă <strong>doar pe elementele dubioase/suspecte</strong> din fereastra browserului (nu este necesar să apeși pe elementele normale).
         </div>
       `;
 
@@ -1222,7 +1336,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 font-display font-bold text-sm ${isDanger ? 'text-dangerEdu' : 'text-emeraldEdu'}">
                 ${icon(isDanger ? 'shieldAlert' : 'shieldCheck', 'w-4 h-4')}
-                <span>${isDanger ? 'Semnal de pericol' : 'Element normal'}</span>
+                <span>${isDanger ? 'Indiciu dubios identificat!' : 'Element normal / sigur (nu este dubios)'}</span>
               </div>
               <span class="text-xs font-medium text-slate-600">${escapeHtml(item.label)}</span>
             </div>
@@ -1235,23 +1349,21 @@
         { title: 'Curse Turbo 3D', cat: 'Curse', grad: 'from-blue-500 to-indigo-600', ic: 'gamepad', clickable: true },
         { title: 'Labirintul Pixel', cat: 'Puzzle', grad: 'from-emerald-500 to-teal-600', ic: 'puzzle', clickable: false },
         { title: 'Aventura Spațială', cat: 'Acțiune', grad: 'from-violet-500 to-purple-600', ic: 'rocket', clickable: false },
-        { title: 'Fotbal Rapid', cat: 'Sport', grad: 'from-amber-500 to-orange-600', ic: 'trophy', clickable: false },
-        { title: 'Constructori de Orașe', cat: 'Strategie', grad: 'from-cyan-500 to-sky-600', ic: 'building', clickable: false },
-        { title: 'Șah Junior', cat: 'Logică', grad: 'from-rose-500 to-pink-600', ic: 'crown', clickable: false }
+        { title: 'Fotbal Rapid', cat: 'Sport', grad: 'from-amber-500 to-orange-600', ic: 'trophy', clickable: false }
       ];
 
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="font-display font-bold text-lg text-ink">Cazul 1: Fereastra Browserului</h3>
-            <p class="text-xs text-muted">Explorează site-ul <strong>jocuri-cool-elevi.ro</strong> și separă elementele normale de capcanele de phishing.</p>
+            <p class="text-xs text-muted">Apasă <strong>doar pe elementele dubioase</strong> din pagina <strong>jocuri-cool-elevi.ro</strong> și din pop-up.</p>
           </div>
-          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700">
-            Ai analizat <strong class="font-mono text-royal">${analyzedCount}</strong> din 9 elemente
+          <span class="text-xs font-semibold px-3 py-1 rounded-full ${foundCount === totalSuspicious ? 'bg-emeraldBg border border-emerald-300 text-emeraldEdu' : 'bg-dangerBg border border-red-200 text-dangerEdu'}">
+            Indicii dubioase găsite: <strong class="font-mono">${foundCount} / ${totalSuspicious}</strong>
           </span>
         </div>
 
-        <!-- Fereastră Browser Realistă -->
+        <!-- Fereastră Browser Realistă (100% responsive, fără suprapuneri pe mobil) -->
         <div class="rounded-xl border border-slate-300 overflow-hidden bg-white shadow-sm">
           <!-- Bară titlu cu 3 buline + Tab -->
           <div class="bg-slate-100 px-3 pt-2 flex items-center justify-between border-b border-slate-200">
@@ -1274,22 +1386,22 @@
 
           <!-- Bară URL Modernă -->
           <div class="bg-white px-3 py-2 border-b border-slate-200 flex items-center gap-2">
-            <div class="flex items-center gap-1 text-slate-400">
+            <div class="hidden sm:flex items-center gap-1 text-slate-400">
               <span class="p-1 rounded hover:bg-slate-100">${icon('arrowLeft', 'w-3.5 h-3.5')}</span>
               <span class="p-1 rounded hover:bg-slate-100">${icon('arrowRight', 'w-3.5 h-3.5')}</span>
               <span class="p-1 rounded hover:bg-slate-100">${icon('refreshCw', 'w-3.5 h-3.5')}</span>
             </div>
             <button type="button" onclick="inspectCase1('url_https')"
-              class="flex-1 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-left font-mono text-xs text-slate-700 transition ${getCase1Outline('url_https')}">
+              class="flex-1 min-w-0 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-left font-mono text-xs text-slate-700 transition ${getCase1Outline('url_https')}">
               ${icon('lock', 'w-3.5 h-3.5 text-emeraldEdu')}
               <span class="truncate">https://jocuri-cool-elevi.ro</span>
             </button>
           </div>
 
           <!-- Header site JocuriCool -->
-          <div class="bg-white px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-white px-3 sm:px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <button type="button" onclick="inspectCase1('site_menu')"
-              class="flex items-center gap-4 px-2 py-1 rounded-lg transition ${getCase1Outline('site_menu')}">
+              class="flex flex-wrap items-center gap-3 px-2 py-1 rounded-lg transition ${getCase1Outline('site_menu')}">
               <span class="inline-flex items-center gap-1.5 font-display font-extrabold text-sm text-royal">
                 ${icon('gamepad', 'w-4 h-4')} JocuriCool
               </span>
@@ -1303,28 +1415,28 @@
             </button>
           </div>
 
-          <!-- Conținut pagină cu carduri colorate + Pop-up suprapus -->
-          <div class="relative p-4 sm:p-5 bg-slate-50 min-h-[420px]">
-            <!-- Grilă de jocuri fictive în fundal -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <!-- Conținut pagină: Bandă compactă cu jocuri sus + Pop-up separat dedesubt (ZERO suprapuneri pe mobil și desktop) -->
+          <div class="bg-slate-50 p-3 sm:p-5 space-y-4">
+            <!-- Bandă vizibilă cu cardurile site-ului (inclusiv Curse Turbo 3D) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               ${gameCards.map(g => `
                 <div ${g.clickable ? `onclick="inspectCase1('game_card')"` : ''}
-                  class="rounded-xl overflow-hidden bg-white border border-slate-200 shadow-xs transition ${g.clickable ? 'cursor-pointer relative z-20 ' + getCase1Outline('game_card') : 'opacity-85'}">
-                  <div class="h-16 bg-gradient-to-br ${g.grad} p-3 flex items-center justify-between text-white">
-                    ${icon(g.ic, 'w-6 h-6')}
-                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/20">${g.cat}</span>
+                  class="rounded-xl overflow-hidden bg-white border border-slate-200 shadow-xs transition ${g.clickable ? 'cursor-pointer ' + getCase1Outline('game_card') : 'opacity-85'}">
+                  <div class="h-12 bg-gradient-to-br ${g.grad} px-2.5 py-2 flex items-center justify-between text-white">
+                    ${icon(g.ic, 'w-5 h-5')}
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white/20">${g.cat}</span>
                   </div>
-                  <div class="p-2.5">
+                  <div class="p-2">
                     <div class="font-display font-bold text-xs text-ink truncate">${g.title}</div>
-                    <div class="text-[10px] text-muted mt-0.5">${g.clickable ? 'Apasă pentru analiză' : 'Joc gratuit'}</div>
+                    <div class="text-[10px] text-muted mt-0.5">Joc gratuit</div>
                   </div>
                 </div>
               `).join('')}
             </div>
 
-            <!-- Overlay întunecat/blurat + Pop-up Phishing central -->
-            <div class="absolute inset-0 bg-slate-900/35 backdrop-blur-[1.5px] flex items-center justify-center p-3 sm:p-5 pointer-events-none z-10">
-              <div class="pointer-events-auto max-w-md w-full bg-white rounded-2xl border border-red-200 shadow-2xl p-4 sm:p-5 space-y-3">
+            <!-- Zonă estompată clar delimitată cu Pop-up Phishing complet opac (z-20) -->
+            <div class="relative z-20 rounded-xl bg-slate-900/20 p-3 sm:p-5 flex items-center justify-center">
+              <div class="max-w-md w-full bg-white rounded-2xl border border-red-200 shadow-xl p-4 sm:p-5 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <button type="button" onclick="inspectCase1('fake_timer')"
                     class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amberBg border border-amber-300 text-amberEdu font-mono text-xs font-bold transition ${getCase1Outline('fake_timer')}">
@@ -1374,23 +1486,40 @@
         </div>
 
         ${feedbackHtml}
+        ${completionHtml}
       `;
     }
 
     window.inspectCase1 = function (id) {
       case1SelectedId = id;
-      case1Inspected[id] = true;
+      if (CASE1_ELEMENTS[id] && CASE1_ELEMENTS[id].isSuspicious) {
+        case1FoundSuspicious[id] = true;
+      }
       renderCase1(document.getElementById('student-case-container'));
     };
 
-    // --- CAZUL 2: CHAT ÎNTR-UN JOC ONLINE (BULE AUTENTICE) ---
+    // --- CAZUL 2: CHAT ÎNTR-UN JOC ONLINE (BULE AUTENTICE, DOAR MESAJE DUBIOASE) ---
     function renderCase2(container) {
-      const analyzedCount = Object.keys(case2Inspected).length;
-      document.getElementById('case2-progress-mini').textContent = `${analyzedCount}/9`;
+      const foundCount = Object.keys(case2FoundDangerous).length;
+      const totalDangerous = 4;
+      document.getElementById('case2-progress-mini').textContent = `${foundCount}/${totalDangerous}`;
+
+      let completionHtml = '';
+      if (foundCount === totalDangerous) {
+        completionHtml = `
+          <div class="mt-4 p-4 rounded-xl bg-emeraldBg border border-emerald-300 flex items-start gap-3">
+            ${icon('checkCircle', 'w-5 h-5 text-emeraldEdu mt-0.5')}
+            <div>
+              <div class="font-display font-bold text-sm text-emeraldEdu">Excelent! Ai identificat toate cele 4 mesaje dubioase din Cazul 2.</div>
+              <p class="text-xs text-ink mt-0.5">Trimite acum pe Tabla Clasei pericolul observat (O1) sau regula de siguranță (O2) pentru conversațiile online.</p>
+            </div>
+          </div>
+        `;
+      }
 
       let feedbackHtml = `
         <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-muted text-center">
-          Apasă pe orice bulă de mesaj din conversație pentru a verifica dacă este un <strong>mesaj normal</strong> de joc sau un <strong>semnal de pericol</strong>.
+          Apasă <strong>doar pe mesajele periculoase/dubioase</strong> din conversație (nu este necesar să apeși pe mesajele normale de joc).
         </div>
       `;
 
@@ -1401,7 +1530,7 @@
           <div class="mt-4 p-4 rounded-xl border ${isDanger ? 'bg-dangerBg border-red-200' : 'bg-emeraldBg border-emerald-200'} space-y-1.5">
             <div class="flex items-center gap-2 font-display font-bold text-sm ${isDanger ? 'text-dangerEdu' : 'text-emeraldEdu'}">
               ${icon(isDanger ? 'shieldAlert' : 'shieldCheck', 'w-4 h-4')}
-              <span>${isDanger ? 'Mesaj periculos (Semnal de alarmă)' : 'Mesaj normal de joc'}</span>
+              <span>${isDanger ? 'Mesaj dubios / periculos identificat!' : 'Mesaj normal de joc (nu este dubios)'}</span>
             </div>
             <p class="text-sm text-ink leading-relaxed">${escapeHtml(msg.explanation)}</p>
           </div>
@@ -1412,10 +1541,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 class="font-display font-bold text-lg text-ink">Cazul 2: Chat într-un joc online</h3>
-            <p class="text-xs text-muted">Citește conversația cu <strong>ProGamer_99</strong> și identifică mesajele care îți pun siguranța în pericol.</p>
+            <p class="text-xs text-muted">Citește conversația cu <strong>ProGamer_99</strong> și apasă <strong>doar pe mesajele dubioase</strong>.</p>
           </div>
-          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700">
-            Ai analizat <strong class="font-mono text-royal">${analyzedCount}</strong> din 9 mesaje
+          <span class="text-xs font-semibold px-3 py-1 rounded-full ${foundCount === totalDangerous ? 'bg-emeraldBg border border-emerald-300 text-emeraldEdu' : 'bg-dangerBg border border-red-200 text-dangerEdu'}">
+            Mesaje dubioase identificate: <strong class="font-mono">${foundCount} / ${totalDangerous}</strong>
           </span>
         </div>
 
@@ -1439,26 +1568,23 @@
           <!-- Bule de chat autentice -->
           <div class="p-4 space-y-3 bg-white max-h-[390px] overflow-y-auto custom-scroll">
             ${CASE2_MESSAGES.map(m => {
-              const inspected = !!case2Inspected[m.id];
+              const isFoundDanger = !!case2FoundDangerous[m.id];
               const isSel = case2SelectedId === m.id;
               let bubbleCls = 'bg-[#F8FAFC] border-[#E2E8F0] hover:border-royal/50';
               let badgeHtml = '';
 
-              if (inspected) {
-                bubbleCls = m.isDangerous
-                  ? 'bg-dangerBg border-red-300'
-                  : 'bg-emeraldBg border-emerald-300';
-                badgeHtml = m.isDangerous
-                  ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-dangerEdu">${icon('shieldAlert', 'w-3.5 h-3.5')} Periculos</span>`
-                  : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emeraldEdu">${icon('shieldCheck', 'w-3.5 h-3.5')} Normal</span>`;
-              } else if (isSel) {
-                bubbleCls = 'bg-blue-50 border-royal';
+              if (isFoundDanger) {
+                bubbleCls = 'bg-dangerBg border-red-300';
+                badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-dangerEdu">${icon('shieldAlert', 'w-3.5 h-3.5')} Dubios</span>`;
+              } else if (isSel && !m.isDangerous) {
+                bubbleCls = 'bg-emeraldBg border-emerald-300';
+                badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emeraldEdu">${icon('shieldCheck', 'w-3.5 h-3.5')} Normal</span>`;
               }
 
               return `
                 <div class="flex justify-start">
                   <button type="button" onclick="inspectCase2('${m.id}')"
-                    class="max-w-[70%] text-left px-3.5 py-2.5 rounded-2xl rounded-tl-sm border transition ${bubbleCls}">
+                    class="max-w-[85%] sm:max-w-[70%] text-left px-3.5 py-2.5 rounded-2xl rounded-tl-sm border transition ${bubbleCls}">
                     <p class="text-sm text-ink leading-snug">${escapeHtml(m.text)}</p>
                     <div class="mt-1.5 flex items-center justify-between gap-3">
                       <div>${badgeHtml}</div>
@@ -1472,12 +1598,16 @@
         </div>
 
         ${feedbackHtml}
+        ${completionHtml}
       `;
     }
 
     window.inspectCase2 = function (id) {
       case2SelectedId = id;
-      case2Inspected[id] = true;
+      const msg = CASE2_MESSAGES.find(m => m.id === id);
+      if (msg && msg.isDangerous) {
+        case2FoundDangerous[id] = true;
+      }
       renderCase2(document.getElementById('student-case-container'));
     };
 
@@ -1651,10 +1781,11 @@
       const text = document.getElementById('sub-text').value.trim();
       if (!text) return;
 
+      const postId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
       const payload = {
         roomCode: currentRoom,
         studentName: studentName,
-        clientId: currentUser ? currentUser.uid : localFallbackId,
+        clientId: clientId,
         caseNum,
         category,
         text,
@@ -1663,17 +1794,26 @@
         createdAt: Date.now()
       };
 
-      if (firebaseReady && currentUser && db) {
+      if (activeDbUrl) {
         try {
-          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'submissions'), payload);
+          const res = await fetch(`${activeDbUrl}/rooms/${encodeURIComponent(currentRoom)}/posts/${postId}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          await fetchRoomFromFirebase(currentRoom);
         } catch (err) {
           console.error(err);
-          showToast('Eroare la trimitere.', 'danger');
+          showToast('Eroare la trimitere. Verifică conexiunea la internet.', 'danger');
           return;
         }
       } else {
-        allSubmissions.unshift({ id: 'loc-' + Date.now(), ...payload });
-        renderAllDataViews();
+        const localData = readLocalRoom(currentRoom) || { timer: roomState, posts: {} };
+        localData.posts = localData.posts || {};
+        localData.posts[postId] = payload;
+        writeLocalRoom(currentRoom, localData);
+        applyRoomSnapshot(localData);
       }
 
       document.getElementById('sub-text').value = '';
@@ -1683,22 +1823,35 @@
     async function saveRoomState(patch) {
       roomState = { ...roomState, ...patch };
       syncRoomUI();
-      if (!firebaseReady || !currentUser || !db) return;
-      const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', currentRoom);
-      await setDoc(roomDocRef, { ...roomState, updatedAt: Date.now() }, { merge: true });
+
+      if (activeDbUrl) {
+        try {
+          await fetch(`${activeDbUrl}/rooms/${encodeURIComponent(currentRoom)}/timer.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(roomState)
+          });
+        } catch (err) {
+          console.error('Timer sync error:', err);
+        }
+      } else {
+        const localData = readLocalRoom(currentRoom) || { timer: roomState, posts: {} };
+        localData.timer = roomState;
+        writeLocalRoom(currentRoom, localData);
+      }
     }
 
     window.toggleRoomTimer = function () {
-      if (roomState.timerRunning) {
-        saveRoomState({ timerRunning: false, timerSeconds: getDisplaySeconds(), timerUpdatedAt: Date.now() });
+      if (roomState.running) {
+        saveRoomState({ running: false, remainingAtUpdate: getDisplaySeconds(), updatedAt: Date.now() });
       } else {
-        const startFrom = roomState.timerSeconds > 0 ? roomState.timerSeconds : 600;
-        saveRoomState({ timerRunning: true, timerSeconds: startFrom, timerUpdatedAt: Date.now() });
+        const startFrom = roomState.remainingAtUpdate > 0 ? roomState.remainingAtUpdate : 600;
+        saveRoomState({ running: true, remainingAtUpdate: startFrom, updatedAt: Date.now() });
       }
     };
 
     window.resetRoomTimer = function () {
-      saveRoomState({ timerRunning: false, timerSeconds: 600, timerUpdatedAt: Date.now() });
+      saveRoomState({ running: false, remainingAtUpdate: 600, updatedAt: Date.now(), totalSeconds: 600 });
       showToast('Cronometrul a fost resetat la 10:00.', 'info');
     };
 
@@ -1717,14 +1870,26 @@
       activeBtn.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-royal text-white shadow-sm transition';
     };
 
-    window.moderatePost = async function (id, newStatus) {
-      if (firebaseReady && currentUser && db) {
-        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', id), { status: newStatus });
+    async function patchPost(id, patchObj) {
+      if (activeDbUrl) {
+        await fetch(`${activeDbUrl}/rooms/${encodeURIComponent(currentRoom)}/posts/${encodeURIComponent(id)}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patchObj)
+        });
+        await fetchRoomFromFirebase(currentRoom);
       } else {
-        const item = allSubmissions.find(s => s.id === id);
-        if (item) item.status = newStatus;
-        renderAllDataViews();
+        const localData = readLocalRoom(currentRoom) || { timer: roomState, posts: {} };
+        if (localData.posts && localData.posts[id]) {
+          localData.posts[id] = { ...localData.posts[id], ...patchObj };
+          writeLocalRoom(currentRoom, localData);
+          applyRoomSnapshot(localData);
+        }
       }
+    }
+
+    window.moderatePost = async function (id, newStatus) {
+      await patchPost(id, { status: newStatus });
       showToast(newStatus === 'approved' ? 'Postare aprobată pe tablă!' : 'Postare respinsă.', newStatus === 'approved' ? 'success' : 'warn');
     };
 
@@ -1736,36 +1901,26 @@
       const newName = document.getElementById(`edit-name-${id}`).value.trim();
       const newText = document.getElementById(`edit-text-${id}`).value.trim();
       if (!newName || !newText) return;
-
-      if (firebaseReady && currentUser && db) {
-        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', id), {
-          studentName: newName, text: newText, status: 'approved'
-        });
-      } else {
-        const item = allSubmissions.find(s => s.id === id);
-        if (item) { item.studentName = newName; item.text = newText; item.status = 'approved'; }
-        renderAllDataViews();
-      }
+      await patchPost(id, { studentName: newName, text: newText, status: 'approved' });
       showToast('Editat și aprobat pe tablă!', 'success');
     };
 
     window.toggleStarGuide = async function (id, currentVal) {
-      if (firebaseReady && currentUser && db) {
-        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', id), { validated: !currentVal });
-      } else {
-        const item = allSubmissions.find(s => s.id === id);
-        if (item) item.validated = !currentVal;
-        renderAllDataViews();
-      }
+      await patchPost(id, { validated: !currentVal });
       showToast(!currentVal ? 'Adăugată în Ghidul Clasei!' : 'Scoasă din Ghidul Clasei.', 'info');
     };
 
     window.deletePost = async function (id) {
-      if (firebaseReady && currentUser && db) {
-        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', id));
+      if (activeDbUrl) {
+        await fetch(`${activeDbUrl}/rooms/${encodeURIComponent(currentRoom)}/posts/${encodeURIComponent(id)}.json`, {
+          method: 'DELETE'
+        });
+        await fetchRoomFromFirebase(currentRoom);
       } else {
-        allSubmissions = allSubmissions.filter(s => s.id !== id);
-        renderAllDataViews();
+        const localData = readLocalRoom(currentRoom) || { timer: roomState, posts: {} };
+        if (localData.posts) delete localData.posts[id];
+        writeLocalRoom(currentRoom, localData);
+        applyRoomSnapshot(localData);
       }
       showToast('Postarea a fost ștearsă.', 'info');
     };
@@ -1779,16 +1934,26 @@
         { studentName: 'Alexandru', caseNum: 2, category: 'regula', text: 'Nu divulgăm adresa, școala sau numărul de telefon necunoscuților de pe Internet.', status: 'pending', validated: false },
         { studentName: 'Ioana', caseNum: 3, category: 'pericol', text: 'Parola 123456 poate fi ghicită instantaneu de oricine.', status: 'pending', validated: false }
       ];
-      if (firebaseReady && currentUser && db) {
-        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'submissions');
+      if (activeDbUrl) {
         for (let i = 0; i < demos.length; i++) {
-          await addDoc(colRef, { ...demos[i], roomCode: currentRoom, clientId: 'demo', createdAt: Date.now() - i * 1000 });
+          const postId = 'ex_' + Date.now() + '_' + i;
+          await fetch(`${activeDbUrl}/rooms/${encodeURIComponent(currentRoom)}/posts/${postId}.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...demos[i], roomCode: currentRoom, clientId: 'exemple', createdAt: Date.now() - i * 1000 })
+          });
         }
+        await fetchRoomFromFirebase(currentRoom);
       } else {
-        demos.forEach((d, i) => allSubmissions.unshift({ id: 'demo-' + Date.now() + '-' + i, ...d, roomCode: currentRoom, clientId: 'demo', createdAt: Date.now() - i * 1000 }));
-        renderAllDataViews();
+        const localData = readLocalRoom(currentRoom) || { timer: roomState, posts: {} };
+        localData.posts = localData.posts || {};
+        demos.forEach((d, i) => {
+          localData.posts['ex_' + Date.now() + '_' + i] = { ...d, roomCode: currentRoom, clientId: 'exemple', createdAt: Date.now() - i * 1000 };
+        });
+        writeLocalRoom(currentRoom, localData);
+        applyRoomSnapshot(localData);
       }
-      showToast('Au fost încărcate datele demo (4 aprobate + 2 în așteptare).', 'success');
+      showToast('Au fost încărcate exemplele (4 aprobate + 2 în așteptare).', 'success');
     };
 
     window.openResetModal = function () {
@@ -1797,13 +1962,16 @@
     };
 
     window.confirmResetRoom = async function () {
-      if (firebaseReady && currentUser && db) {
-        for (const item of allSubmissions) {
-          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'submissions', item.id));
-        }
+      if (activeDbUrl) {
+        await fetch(`${activeDbUrl}/rooms/${encodeURIComponent(currentRoom)}/posts.json`, {
+          method: 'DELETE'
+        });
+        await fetchRoomFromFirebase(currentRoom);
       } else {
-        allSubmissions = [];
-        renderAllDataViews();
+        const localData = readLocalRoom(currentRoom) || { timer: roomState, posts: {} };
+        localData.posts = {};
+        writeLocalRoom(currentRoom, localData);
+        applyRoomSnapshot(localData);
       }
       closeModal('modal-reset');
       showToast('Tabla a fost golită.', 'warn');
@@ -1843,8 +2011,7 @@
 
       // 1. Elev
       if (currentRole === 'student') {
-        const myId = currentUser ? currentUser.uid : localFallbackId;
-        const mine = allSubmissions.filter(s => s.clientId === myId);
+        const mine = allSubmissions.filter(s => s.clientId === clientId);
         document.getElementById('my-subs-count').textContent = String(mine.length);
         const myList = document.getElementById('my-submissions-list');
         myList.innerHTML = mine.length === 0
@@ -2084,9 +2251,9 @@
 
     // Pornire aplicație
     hydrateStaticIcons();
+    resolveActiveDbUrl();
     checkUrlParamsOnLoad();
     startLocalTimerLoop();
-    initFirebase();
   </script>
 </body>
 </html>
