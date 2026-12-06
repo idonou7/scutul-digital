@@ -77,23 +77,26 @@
 <body class="min-h-screen flex flex-col bg-surface text-ink antialiased no-anchor">
 
   <!-- Container notificări Toast (fără alert/confirm) -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Bară fixă de feedback instant pentru simulatoare (jos, fără salt de scroll) -->
+  <div id="sim-feedback-bar" class="hidden fixed bottom-3 left-3 right-3 max-w-lg mx-auto z-40 rounded-xl shadow-lg border-2 p-3.5 transition-all"></div>
 
   <!-- =========================================================
        VIEW 1: LOBBY (ECRAN DE START)
        ========================================================= -->
   <section id="view-lobby" class="flex-1 flex flex-col">
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-royal text-white flex items-center justify-center shadow-sm" data-icon="shield"></div>
+          <div class="w-8 h-8 rounded-xl bg-royal text-white flex items-center justify-center shadow-sm" data-icon="shield"></div>
           <div>
-            <span class="font-display font-bold text-base sm:text-lg text-ink block leading-tight">Scutul Digital</span>
+            <span class="font-display font-bold text-base text-ink block leading-tight">Scutul Digital</span>
             <span class="text-[11px] text-muted font-medium block">Informatică și TIC · Clasa a V-a</span>
           </div>
         </div>
         <button type="button" onclick="openQrModal()"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition">
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition">
           <span class="w-4 h-4 text-royal" data-icon="qrCode"></span>
           <span>Cod QR</span>
         </button>
@@ -243,215 +246,192 @@
   </section>
 
   <!-- =========================================================
-       VIEW 2: INTERFAȚA ELEVULUI
+       VIEW 2: INTERFAȚA ELEVULUI (HEADER ULTRA-COMPACT MOBIL)
        ========================================================= -->
   <section id="view-student" class="hidden flex-1 flex-col">
-    <header class="sticky top-0 z-30 bg-white border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-royal text-white flex items-center justify-center" data-icon="shield"></div>
-          <span class="font-display font-bold text-base text-ink">Scutul Digital</span>
-          <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-xs font-semibold text-slate-700" id="student-room-badge">CLASA5</span>
-          <span class="inline-flex items-center gap-1 text-xs text-muted pl-1">
-            <span class="w-3.5 h-3.5" data-icon="user"></span>
-            <strong id="student-name-display" class="text-ink font-semibold max-w-[140px] truncate"></strong>
-          </span>
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+      <!-- Un singur rând subțire pe mobil -->
+      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-royal text-white flex items-center justify-center shrink-0" data-icon="shield"></div>
+          <span class="hidden sm:inline font-display font-bold text-sm text-ink">Scutul Digital</span>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200">
+            <span id="student-timer-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="student-timer" class="font-mono text-xs sm:text-sm font-bold text-ink">05:00</span>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span id="student-seq-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-dangerBg text-dangerEdu border border-red-200">
-              Secvența 1 · C1/O1
-            </span>
-            <span class="flex items-center gap-1 font-mono text-sm font-bold text-ink">
-              <span class="w-3.5 h-3.5 text-muted" data-icon="clock"></span>
-              <span id="student-timer">05:00</span>
-            </span>
-          </div>
-
-          <button type="button" onclick="returnToLobby()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
-            <span class="w-3.5 h-3.5" data-icon="logOut"></span>
-            <span>Schimbă rolul / Ieșire</span>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center gap-1 text-xs font-semibold text-ink bg-slate-50 border border-slate-200 px-2 py-1 rounded-lg max-w-[140px] sm:max-w-[200px]">
+            <span class="w-3.5 h-3.5 text-muted shrink-0" data-icon="user"></span>
+            <span id="student-name-display" class="truncate"></span>
+          </span>
+          <button type="button" onclick="returnToLobby()" title="Ieșire / Schimbă rolul"
+            class="inline-flex items-center gap-1.5 p-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shrink-0">
+            <span class="w-4 h-4 sm:w-3.5 sm:h-3.5" data-icon="logOut"></span>
+            <span class="hidden sm:inline">Ieșire</span>
           </button>
         </div>
       </div>
 
-      <!-- Tab-uri navigare Elev -->
-      <div class="border-t border-slate-100 bg-slate-50/70">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto custom-scroll">
+      <!-- Bară compactă de 4 tab-uri (lăsând >85% din ecran liber) -->
+      <div class="border-t border-slate-100 bg-slate-50/90">
+        <div class="max-w-5xl mx-auto px-2 sm:px-6 py-1.5 grid grid-cols-4 gap-1">
           <button id="s-tab-case1" type="button" onclick="switchStudentTab('case1')"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-royal text-white shadow-sm transition">
-            <span class="w-4 h-4" data-icon="globe"></span>
-            <span>Cazul 1 · Browser</span>
-            <span id="case1-mini-count" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white/20">0/5</span>
+            class="px-1.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-royal text-white shadow-xs transition flex items-center justify-center gap-1 truncate">
+            <span class="truncate">1. Browser</span>
+            <span id="case1-mini-count" class="font-mono text-[10px] px-1 rounded bg-white/20 shrink-0">0/5</span>
           </button>
           <button id="s-tab-case2" type="button" onclick="switchStudentTab('case2')"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
-            <span class="w-4 h-4" data-icon="messageSquare"></span>
-            <span>Cazul 2 · Chat</span>
-            <span id="case2-mini-count" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0/4</span>
+            class="px-1.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center gap-1 truncate">
+            <span class="truncate">2. Chat</span>
+            <span id="case2-mini-count" class="font-mono text-[10px] px-1 rounded bg-slate-100 text-slate-600 shrink-0">0/4</span>
           </button>
           <button id="s-tab-case3" type="button" onclick="switchStudentTab('case3')"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
-            <span class="w-4 h-4" data-icon="keyRound"></span>
-            <span>Cazul 3 · Parole</span>
-          </button>
-          <button id="s-tab-submit" type="button" onclick="switchStudentTab('submit')"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
-            <span class="w-4 h-4" data-icon="send"></span>
-            <span>Trimite pe Tabla Clasei</span>
-            <span id="my-subs-tab-badge" class="text-[11px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono">0</span>
+            class="px-1.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center truncate">
+            <span class="truncate">3. Parole</span>
           </button>
           <button id="s-tab-board" type="button" onclick="switchStudentTab('board')"
-            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
-            <span class="w-4 h-4" data-icon="users"></span>
-            <span>Tabla Clasei</span>
+            class="px-1.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center gap-1 truncate">
+            <span class="truncate">Tablă</span>
+            <span id="board-tab-count" class="font-mono text-[10px] px-1 rounded bg-slate-100 text-slate-600 shrink-0">0</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- PANOU CAZUL 1 -->
-    <div id="student-panel-case1" class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 no-anchor">
-      <div id="case-wrap-1" class="edu-card p-4 sm:p-6 space-y-4 no-anchor"></div>
-    </div>
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 pb-24 space-y-5 no-anchor">
+      <!-- PANOU CAZUL 1 -->
+      <div id="student-panel-case1" class="no-anchor">
+        <div id="case-wrap-1" class="edu-card p-3 sm:p-5 space-y-3 no-anchor"></div>
+      </div>
 
-    <!-- PANOU CAZUL 2 -->
-    <div id="student-panel-case2" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 no-anchor">
-      <div id="case-wrap-2" class="edu-card p-4 sm:p-6 space-y-4 no-anchor"></div>
-    </div>
+      <!-- PANOU CAZUL 2 -->
+      <div id="student-panel-case2" class="hidden no-anchor">
+        <div id="case-wrap-2" class="edu-card p-3 sm:p-5 space-y-3 no-anchor"></div>
+      </div>
 
-    <!-- PANOU CAZUL 3 -->
-    <div id="student-panel-case3" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 no-anchor">
-      <div id="case-wrap-3" class="edu-card p-4 sm:p-6"></div>
-    </div>
+      <!-- PANOU CAZUL 3 -->
+      <div id="student-panel-case3" class="hidden no-anchor">
+        <div id="case-wrap-3" class="edu-card p-4 sm:p-5"></div>
+      </div>
 
-    <!-- PANOU TRIMITE PE TABLA CLASEI -->
-    <div id="student-panel-submit" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 edu-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h3 class="font-display font-bold text-lg text-ink">Trimite pe Tabla Clasei</h3>
-          <span id="student-lock-pill" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amberBg text-amberEdu border border-amber-200">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Cronometru oprit
-          </span>
-        </div>
-        <p class="text-xs text-muted mb-4">
-          Trimite un pericol identificat (<strong>O1</strong>) sau o regulă de siguranță (<strong>O2</strong>). Mesajul ajunge la profesor pentru aprobare înainte de afișarea pe tablă.
-        </p>
+      <!-- FORMULAR TRIMITERE PE TABLA CLASEI (UȘOR ACCESIBIL SUB SIMULATOR) -->
+      <div id="student-submit-section" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 edu-card p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <h3 class="font-display font-bold text-base text-ink flex items-center gap-2">
+              <span class="w-4 h-4 text-royal" data-icon="send"></span>
+              <span>Trimite pe Tabla Clasei</span>
+            </h3>
+            <span id="student-lock-pill" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amberBg text-amberEdu border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Cronometru oprit
+            </span>
+          </div>
+          <p class="text-xs text-muted mb-3">
+            Trimite un pericol identificat (<strong>O1</strong>) sau o regulă de siguranță (<strong>O2</strong>). Profesorul aprobă mesajul înainte să apară pe tablă.
+          </p>
 
-        <!-- Banner dinamic stare blocare trimiteri -->
-        <div id="submissions-gate-banner" class="mb-4 p-3.5 rounded-xl bg-amberBg border border-amber-300 text-amber-900 text-xs sm:text-sm font-medium flex items-start gap-2.5">
-          <span class="w-4 h-4 shrink-0 text-amberEdu mt-0.5" data-icon="lock"></span>
-          <span id="submissions-gate-text">Cronometrul este oprit. Așteaptă ca profesorul să pornească cronometrul (05:00) pentru a trimite.</span>
-        </div>
-
-        <form id="form-student-submit" class="space-y-4">
-          <div>
-            <label for="sub-case" class="block text-xs font-semibold text-slate-700 mb-1">Cazul analizat</label>
-            <select id="sub-case" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-ink disabled:bg-slate-100 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal">
-              <option value="1">Cazul 1 – Browser &amp; Pop-up</option>
-              <option value="2">Cazul 2 – Chat în joc online</option>
-              <option value="3">Cazul 3 – Laborator de parole</option>
-            </select>
+          <!-- Banner dinamic blocare trimiteri -->
+          <div id="submissions-gate-banner" class="mb-3 p-3 rounded-xl bg-amberBg border border-amber-300 text-amber-900 text-xs font-medium flex items-start gap-2">
+            <span class="w-4 h-4 shrink-0 text-amberEdu mt-0.5" data-icon="lock"></span>
+            <span id="submissions-gate-text">Cronometrul este oprit. Așteaptă ca profesorul să pornească cronometrul (05:00) pentru a trimite.</span>
           </div>
 
-          <div>
-            <span class="block text-xs font-semibold text-slate-700 mb-1.5">Obiectivul vizat</span>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" id="toggle-cat-pericol" onclick="setSubmitCategory('pericol')"
-                class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-dangerEdu text-white border border-dangerEdu shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5">
-                <span class="w-3.5 h-3.5" data-icon="alertTriangle"></span>
-                <span>Pericol identificat (O1)</span>
-              </button>
-              <button type="button" id="toggle-cat-regula" onclick="setSubmitCategory('regula')"
-                class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5">
-                <span class="w-3.5 h-3.5" data-icon="shieldCheck"></span>
-                <span>Regulă de siguranță (O2)</span>
-              </button>
+          <form id="form-student-submit" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="sub-case" class="block text-[11px] font-semibold text-slate-700 mb-1">Cazul analizat</label>
+                <select id="sub-case" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-ink disabled:bg-slate-100 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal">
+                  <option value="1">Cazul 1 – Browser &amp; Pop-up</option>
+                  <option value="2">Cazul 2 – Chat în joc online</option>
+                  <option value="3">Cazul 3 – Laborator de parole</option>
+                </select>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold text-slate-700 mb-1">Tip contribuție</span>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="toggle-cat-pericol" onclick="setSubmitCategory('pericol')"
+                    class="py-2 px-2 rounded-xl text-xs font-semibold bg-dangerEdu text-white border border-dangerEdu shadow-xs transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1">
+                    <span class="w-3.5 h-3.5" data-icon="alertTriangle"></span>
+                    <span>Pericol O1</span>
+                  </button>
+                  <button type="button" id="toggle-cat-regula" onclick="setSubmitCategory('regula')"
+                    class="py-2 px-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1">
+                    <span class="w-3.5 h-3.5" data-icon="shieldCheck"></span>
+                    <span>Regulă O2</span>
+                  </button>
+                </div>
+                <input type="hidden" id="sub-category" value="pericol" />
+              </div>
             </div>
-            <input type="hidden" id="sub-category" value="pericol" />
-          </div>
 
-          <div>
-            <label for="sub-text" id="sub-text-label" class="block text-xs font-semibold text-slate-700 mb-1">
-              Pericolul identificat (O1)
-            </label>
-            <textarea id="sub-text" rows="3" required maxlength="240"
-              placeholder="Ex: Pop-up-ul cere adresa de acasă și îndeamnă să descarci un fișier .exe..."
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm text-ink placeholder:text-slate-400 resize-none disabled:bg-slate-100 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal"></textarea>
-          </div>
+            <div>
+              <label for="sub-text" id="sub-text-label" class="block text-[11px] font-semibold text-slate-700 mb-1">
+                Pericolul identificat (O1)
+              </label>
+              <textarea id="sub-text" rows="2" required maxlength="240"
+                placeholder="Ex: Pop-up-ul cere adresa și te pune să descarci un fișier .exe..."
+                class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-ink placeholder:text-slate-400 resize-none disabled:bg-slate-100 disabled:text-slate-500 focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal"></textarea>
+            </div>
 
-          <button id="btn-submit-post" type="submit"
-            class="w-full py-2.5 px-4 rounded-xl bg-royal hover:bg-royalDark disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
-            <span class="w-4 h-4" data-icon="send"></span>
-            <span>Trimite spre aprobare</span>
-          </button>
-        </form>
-      </div>
-
-      <div class="lg:col-span-5 edu-card p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h4 class="font-display font-bold text-base text-ink">Postările mele</h4>
-          <span id="my-subs-count" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">0</span>
+            <button id="btn-submit-post" type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-royal hover:bg-royalDark disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <span class="w-4 h-4" data-icon="send"></span>
+              <span>Trimite spre aprobare</span>
+            </button>
+          </form>
         </div>
-        <div id="my-submissions-list" class="space-y-2.5 max-h-[380px] overflow-y-auto custom-scroll pr-1">
-          <p class="text-xs text-muted">Nu ai trimis încă nimic. Analizează un caz și trimite prima ta observație când cronometrul pornește.</p>
+
+        <div class="lg:col-span-5 edu-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-display font-bold text-sm text-ink">Postările mele</h4>
+            <span id="my-subs-count" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">0</span>
+          </div>
+          <div id="my-submissions-list" class="space-y-2 max-h-[260px] overflow-y-auto custom-scroll pr-1">
+            <p class="text-xs text-muted">Nu ai trimis încă nimic. Când cronometrul pornește, trimite observațiile tale.</p>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- PANOU TABLA CLASEI (READ-ONLY ELEV) -->
-    <div id="student-panel-board" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <div>
-        <h2 class="font-display font-bold text-xl text-ink">Tabla Clasei (Aprobată)</h2>
-        <p class="text-xs text-muted">Aici apar în timp real toate pericolele (O1) și regulile de siguranță (O2) aprobate de profesor.</p>
+      <!-- PANOU TABLA CLASEI (READ-ONLY ELEV) -->
+      <div id="student-panel-board" class="hidden space-y-4">
+        <div>
+          <h2 class="font-display font-bold text-lg text-ink">Tabla Clasei (Aprobată)</h2>
+          <p class="text-xs text-muted">Aici apar în timp real toate pericolele (O1) și regulile de siguranță (O2) aprobate de profesor.</p>
+        </div>
+        <div id="student-live-board-container"></div>
       </div>
-      <div id="student-live-board-container"></div>
-    </div>
+    </main>
   </section>
 
   <!-- =========================================================
-       VIEW 3: CONSOLA PROFESORULUI (MODERARE)
+       VIEW 3: CONSOLA PROFESORULUI (FĂRĂ BUTOANE SECV. 1/2)
        ========================================================= -->
   <section id="view-teacher" class="hidden flex-1 flex-col">
     <header class="sticky top-0 z-30 bg-white border-b border-slate-200 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Stânga: Logo + Cameră -->
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-royal text-white flex items-center justify-center" data-icon="shield"></div>
           <span class="font-display font-bold text-base text-ink">Scutul Digital</span>
           <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 font-mono text-xs font-bold text-royal" id="teacher-room-badge">CLASA5</span>
         </div>
 
-        <!-- Timer Didactic 05:00 + Status Trimiteri -->
+        <!-- Mijloc: Timer 05:00 + Start/Pauză + Reset + Status Trimiteri -->
         <div class="flex flex-wrap items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-          <div class="flex items-center gap-2 pr-2 border-r border-slate-200">
+          <div class="flex items-center gap-1.5 pr-2 border-r border-slate-200">
             <span class="w-4 h-4 text-royal" data-icon="clock"></span>
-            <div>
-              <span id="teacher-timer-display" class="font-mono text-base font-bold text-ink leading-none block">05:00</span>
-              <span id="teacher-timer-stage" class="text-[10px] font-medium text-muted block mt-0.5">05:00–02:31: C1, O1</span>
-            </div>
+            <span id="teacher-timer-display" class="font-mono text-base font-bold text-ink leading-none">05:00</span>
           </div>
           <button id="btn-t-timer-toggle" type="button" onclick="toggleRoomTimer()"
-            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emeraldEdu hover:bg-emerald-700 text-white text-xs font-semibold transition">
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldEdu hover:bg-emerald-700 text-white text-xs font-semibold transition">
             Start
           </button>
           <button type="button" onclick="resetRoomTimer()" title="Resetează la 05:00"
             class="p-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">
             <span class="w-3.5 h-3.5 block" data-icon="rotateCcw"></span>
           </button>
-
-          <div class="flex items-center gap-1 pl-2 border-l border-slate-200">
-            <button id="btn-seq-1" type="button" onclick="setActiveSequence(1)"
-              class="px-2 py-1 rounded-lg text-xs font-semibold bg-dangerBg text-dangerEdu border border-red-200">
-              Secv. 1 (O1)
-            </button>
-            <button id="btn-seq-2" type="button" onclick="setActiveSequence(2)"
-              class="px-2 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">
-              Secv. 2 (O2)
-            </button>
-          </div>
-
           <span id="teacher-sub-status-pill"
             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amberBg text-amberEdu border border-amber-200">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -459,8 +439,13 @@
           </span>
         </div>
 
-        <!-- Utilitare Profesor -->
+        <!-- Dreapta: Blochează, Cod QR, Sincronizare Live, Resetează camera, Ieșire -->
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-toggle-lock" type="button" onclick="toggleSubmissionsLock()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+            <span class="w-3.5 h-3.5" data-icon="lock"></span>
+            <span id="btn-toggle-lock-text">Blochează trimiterile</span>
+          </button>
           <button type="button" onclick="openQrModal()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-royal hover:bg-royalDark text-white text-xs font-semibold shadow-sm transition">
             <span class="w-3.5 h-3.5" data-icon="qrCode"></span>
@@ -470,11 +455,6 @@
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
             <span class="w-3.5 h-3.5 text-emeraldEdu" data-icon="globe"></span>
             <span>Sincronizare Live</span>
-          </button>
-          <button id="btn-toggle-lock" type="button" onclick="toggleSubmissionsLock()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-            <span class="w-3.5 h-3.5" data-icon="lock"></span>
-            <span id="btn-toggle-lock-text">Blochează trimiterile</span>
           </button>
           <button type="button" onclick="openResetModal()"
             class="px-3 py-1.5 rounded-xl bg-dangerBg border border-red-200 hover:bg-red-100 text-dangerEdu text-xs font-semibold transition">
@@ -500,20 +480,20 @@
           <button id="t-tab-board" type="button" onclick="switchTeacherTab('board')"
             class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
             <span class="w-4 h-4" data-icon="monitor"></span>
-            <span>Tabla Aprobată</span>
+            <span>Tabla Clasei</span>
             <span id="approved-count-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-xs font-bold">0</span>
-          </button>
-          <button id="t-tab-participants" type="button" onclick="switchTeacherTab('participants')"
-            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
-            <span class="w-4 h-4" data-icon="users"></span>
-            <span>Participanți</span>
-            <span id="participants-count-badge" class="px-2 py-0.5 rounded-full bg-blue-50 text-royal font-mono text-xs font-bold">0</span>
           </button>
           <button id="t-tab-guide" type="button" onclick="switchTeacherTab('guide')"
             class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
             <span class="w-4 h-4" data-icon="star"></span>
             <span>Ghidul Clasei</span>
             <span id="guide-count-badge" class="px-2 py-0.5 rounded-full bg-emeraldBg text-emeraldEdu font-mono text-xs font-bold">0</span>
+          </button>
+          <button id="t-tab-participants" type="button" onclick="switchTeacherTab('participants')"
+            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+            <span class="w-4 h-4" data-icon="users"></span>
+            <span>Participanți</span>
+            <span id="participants-count-badge" class="px-2 py-0.5 rounded-full bg-blue-50 text-royal font-mono text-xs font-bold">0</span>
           </button>
         </div>
       </div>
@@ -546,36 +526,22 @@
       <div class="lg:col-span-4 space-y-4">
         <div>
           <h2 class="font-display font-bold text-lg text-ink">Rezumat aprobat rapid</h2>
-          <p class="text-xs text-muted">Postările recente aprobate; poți marca regulile O2 cu stea pentru Ghid.</p>
+          <p class="text-xs text-muted">Marchează regulile O2 cu stea pentru Ghidul Clasei.</p>
         </div>
         <div id="moderation-approved-summary" class="space-y-3 max-h-[650px] overflow-y-auto custom-scroll pr-1"></div>
       </div>
     </div>
 
-    <!-- Tab 2 Profesor: TABLA APROBATĂ -->
+    <!-- Tab 2 Profesor: TABLA CLASEI -->
     <div id="teacher-panel-board" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
       <div>
-        <h2 class="font-display font-bold text-lg text-ink">Tabla Aprobată (O1 &amp; O2)</h2>
+        <h2 class="font-display font-bold text-lg text-ink">Tabla Clasei (Aprobată – O1 &amp; O2)</h2>
         <p class="text-xs text-muted">Editează, șterge sau adaugă în Ghidul Clasei oricare dintre postările aprobate.</p>
       </div>
       <div id="teacher-public-board-container"></div>
     </div>
 
-    <!-- Tab 3 Profesor: PARTICIPANȚI -->
-    <div id="teacher-panel-participants" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display font-bold text-lg text-ink">Participanți înregistrați în cameră</h2>
-          <p class="text-xs text-muted">Fiecare nume este unic pe dispozitiv. Folosește „Eliberează nume” dacă un elev a rămas blocat sau a introdus un nume nepotrivit.</p>
-        </div>
-        <span id="participants-total-pill" class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-royal">
-          0 participanți
-        </span>
-      </div>
-      <div id="teacher-participants-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </div>
-
-    <!-- Tab 4 Profesor: GHIDUL CLASEI -->
+    <!-- Tab 3 Profesor: GHIDUL CLASEI -->
     <div id="teacher-panel-guide" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
@@ -596,6 +562,20 @@
         </div>
       </div>
       <div id="teacher-guide-poster" class="edu-card p-6 sm:p-10 bg-white"></div>
+    </div>
+
+    <!-- Tab 4 Profesor: PARTICIPANȚI -->
+    <div id="teacher-panel-participants" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display font-bold text-lg text-ink">Participanți înregistrați în cameră</h2>
+          <p class="text-xs text-muted">Fiecare nume este unic pe dispozitiv. Folosește „Eliberează nume” dacă un elev a rămas blocat sau a introdus un nume nepotrivit.</p>
+        </div>
+        <span id="participants-total-pill" class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-royal">
+          0 participanți
+        </span>
+      </div>
+      <div id="teacher-participants-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </div>
   </section>
 
@@ -627,10 +607,8 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
-            <span id="proj-seq-badge" class="px-2.5 py-0.5 rounded-md bg-dangerBg text-dangerEdu border border-red-200 font-semibold text-xs">
-              Secvența 1 · C1/O1
-            </span>
+          <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span id="proj-timer-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
             <span id="proj-timer" class="font-mono text-xl font-bold text-ink">05:00</span>
           </div>
 
@@ -816,7 +794,7 @@
         <h3 class="font-display font-bold text-lg">Resetezi complet camera?</h3>
       </div>
       <p class="text-sm text-muted">
-        Toate postările, lista de participanți și starea cronometrului (05:00) pentru camera <strong id="reset-room-label" class="font-mono text-ink">CLASA5</strong> vor fi resetate definitiv.
+        Toate postările, lista de participanți și cronometrul (05:00) pentru camera <strong id="reset-room-label" class="font-mono text-ink">CLASA5</strong> vor fi resetate definitiv.
       </p>
       <div class="flex justify-end gap-2.5 pt-2">
         <button type="button" onclick="closeModal('modal-reset')"
@@ -832,38 +810,40 @@
   </div>
 
   <!-- =========================================================
-       LOGICA APLICAȚIEI (FIREBASE REST, SHA-256, 5 MIN TIMER,
-       IDENTITATE UNICĂ, MICRO-REFLECȚIE INLINE)
+       LOGICA APLICAȚIEI: FIREBASE REST, SHA-256, CRONOMETRU
+       MONOTONIC 5 MIN, IDENTITATE UNICĂ, 1-TAP INSTANT + ANTI-SPAM
        ========================================================= -->
   <script>
     // ---------------------------------------------------------
-    // 1. CONSTANTE CONFIGURARE & SECURITATE
+    // 1. CONFIGURARE & VERIFICARE CRYPTO (SHA-256 PUR JS)
     // ---------------------------------------------------------
-    const DEFAULT_FIREBASE_DB_URL = "https://scut-digital-default-rtdb.europe-west1.firebasedatabase.app";
-    const PROF_PIN_SALT = "ScutDigital_ETTI_2026#";
-    const PROF_PIN_HASH = "30f5b8b17accdbca34f4608474d0c0feca750bbc24612cd7be685f6fdbfeb58c";
+    const DEFAULT_FIREBASE_URL = 'https://scut-digital-default-rtdb.europe-west1.firebasedatabase.app';
+    const PROF_PIN_SALT = 'ScutDigital_ETTI_2026#';
+    const PROF_PIN_HASH = '30f5b8b17accdbca34f4608474d0c0feca750bbc24612cd7be685f6fdbfeb58c';
 
-    const SESSION_KEY = "scutul_session_v6";
-    const DEVICE_ID_KEY = "scutul_device_id_v1";
-    const TOTAL_TIMER_SECONDS = 300; // 5 minute (05:00)
-    const SEQ2_SWITCH_SECONDS = 150; // 02:30 rămase
+    const SESSION_KEY = 'scutul_session_v7';
+    const DEVICE_ID_KEY = 'scutul_device_id_v1';
+    const TOTAL_TIMER_SECONDS = 300; // 5 minute exacte (05:00)
 
     function normalizeDbUrl(url) {
-      return (url || DEFAULT_FIREBASE_DB_URL).trim().replace(/\/+$/, "");
+      return (url || DEFAULT_FIREBASE_URL).trim().replace(/\/+$/, '');
     }
 
-    // Implementare pură sincronă SHA-256 (FIPS 180-4) fără crypto.subtle
-    function sha256(str) {
+    // Implementare sincronă SHA-256 (FIPS 180-4) fără dependențe externe
+    function sha256Hex(str) {
       const K = [
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
         0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
         0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbef9a3f7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
         0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
         0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
         0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
         0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
       ];
+      // Corecție constantă K[27] = 0xbf597fc7 conform standardului FIPS 180-4
+      K[27] = 0xbf597fc7;
+
       const H = [
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
         0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
@@ -918,7 +898,7 @@
     }
 
     // ---------------------------------------------------------
-    // 2. ICONIȚE SVG LUCIDE INLINE (FĂRĂ EMOJI)
+    // 2. ICONIȚE SVG LUCIDE INLINE (ZERO EMOJI)
     // ---------------------------------------------------------
     const ICONS = {
       shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
@@ -955,13 +935,10 @@
       printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>',
       maximize: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>',
       gamepad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/></svg>',
-      rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>',
       trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
       puzzle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>',
-      building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>',
       compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
       gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
-      helpCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
       link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
       trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
     };
@@ -978,25 +955,31 @@
     }
 
     // ---------------------------------------------------------
-    // 3. STARE APLICAȚIE, IDENTITATE UNICĂ & SESSIONSTORAGE
+    // 3. STARE GLOBALĂ, IDENTITATE UNICĂ & CRONOMETRU MONOTONIC
     // ---------------------------------------------------------
-    let activeDbUrl = normalizeDbUrl(DEFAULT_FIREBASE_DB_URL);
+    let activeDbUrl = normalizeDbUrl(DEFAULT_FIREBASE_URL);
     let currentRole = 'lobby';
     let currentRoom = 'CLASA5';
     let studentName = '';
     let participantKey = '';
     let deviceId = '';
-    let simulatorsInitialized = false;
 
-    let roomState = {
-      running: false,
-      remainingSec: TOTAL_TIMER_SECONDS,
-      sequence: 1,
-      updatedAt: 0,
-      submissionsLocked: false,
-      localAnchorMs: Date.now()
-    };
-    let autoSwitchedToSeq2 = false;
+    // Stare Cronometru Profesor (sursa unică de adevăr)
+    let localTimerVersion = null;
+    let profRunning = false;
+    let profAnchorMs = Date.now();
+    let profAnchorSec = TOTAL_TIMER_SECONDS;
+    let profLastDisplayedSec = TOTAL_TIMER_SECONDS;
+
+    // Stare Cronometru Elev & Videoproiector (strict monotonic, zero sărituri înapoi)
+    let lastAppliedTimerVersion = null;
+    let clientRunning = false;
+    let clientAnchorMs = Date.now();
+    let clientAnchorSec = TOTAL_TIMER_SECONDS;
+    let lastDisplayedSec = TOTAL_TIMER_SECONDS;
+
+    // Blocare manuală trimiteri
+    let manualLock = false;
 
     let allPosts = [];
     let allParticipants = [];
@@ -1004,15 +987,14 @@
 
     let pollInterval = null;
     let timerTickInterval = null;
-    let teacherHeartbeatInterval = null;
+    let teacherSnapshotInterval = null;
 
-    // Progres local elev + Anti-spam cooldown
+    // Progres local elev + feedback fix + cooldown 3s anti-spam
     let case1Resolved = {};
     let case2Resolved = {};
-    let pendingCase1Item = null;
-    let pendingCase2Item = null;
     let cooldownUntil = 0;
-    let cooldownTimer = null;
+    let cooldownInterval = null;
+    let feedbackHideTimeout = null;
 
     function getOrCreateDeviceId() {
       let id = localStorage.getItem(DEVICE_ID_KEY);
@@ -1045,11 +1027,8 @@
     function saveLocalProgress() {
       if (!currentRoom || !participantKey) return;
       try {
-        localStorage.setItem(progressStorageKey(), JSON.stringify({
-          case1Resolved,
-          case2Resolved
-        }));
-      } catch (e) { /* ignore quota */ }
+        localStorage.setItem(progressStorageKey(), JSON.stringify({ case1Resolved, case2Resolved }));
+      } catch (e) { /* ignore */ }
     }
 
     function loadLocalProgress() {
@@ -1079,8 +1058,23 @@
       sessionStorage.removeItem(SESSION_KEY);
     }
 
+    function resetLocalTimerTrackers() {
+      localTimerVersion = null;
+      profRunning = false;
+      profAnchorMs = Date.now();
+      profAnchorSec = TOTAL_TIMER_SECONDS;
+      profLastDisplayedSec = TOTAL_TIMER_SECONDS;
+
+      lastAppliedTimerVersion = null;
+      clientRunning = false;
+      clientAnchorMs = Date.now();
+      clientAnchorSec = TOTAL_TIMER_SECONDS;
+      lastDisplayedSec = TOTAL_TIMER_SECONDS;
+      manualLock = false;
+    }
+
     // ---------------------------------------------------------
-    // 4. FIREBASE REALTIME DATABASE REST API (FETCH ONLY)
+    // 4. FIREBASE REST API (FETCH ONLY) & SINCRONIZARE MONOTONICĂ
     // ---------------------------------------------------------
     function roomBaseEndpoint() {
       return `${normalizeDbUrl(activeDbUrl)}/rooms/${encodeURIComponent(currentRoom)}`;
@@ -1108,12 +1102,52 @@
       const arr = [];
       Object.keys(raw).forEach(key => {
         const item = raw[key];
-        if (item && typeof item === 'object') {
-          arr.push({ normKey: key, ...item });
-        }
+        if (item && typeof item === 'object') arr.push({ normKey: key, ...item });
       });
       arr.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
       return arr;
+    }
+
+    function applyRemoteTimer(remote) {
+      if (!remote || typeof remote !== 'object') {
+        if (currentRole === 'teacher' && localTimerVersion === null) {
+          localTimerVersion = 0;
+        }
+        syncTimerControlsUI();
+        return;
+      }
+
+      const remoteVer = typeof remote.version === 'number' ? remote.version : 0;
+      const remoteRem = typeof remote.remainingSec === 'number' ? Math.max(0, Math.min(TOTAL_TIMER_SECONDS, remote.remainingSec)) : TOTAL_TIMER_SECONDS;
+      const remoteSnap = typeof remote.snapshotSec === 'number' ? Math.max(0, Math.min(TOTAL_TIMER_SECONDS, remote.snapshotSec)) : remoteRem;
+      const remoteRun = !!remote.running;
+      manualLock = !!remote.manualLock;
+
+      if (currentRole === 'teacher') {
+        // Profesorul este sursa unică de adevăr: NU suprascrie dacă remote.version <= localTimerVersion
+        if (localTimerVersion === null || remoteVer > localTimerVersion) {
+          const initialSec = (localTimerVersion === null && remoteRun) ? remoteSnap : remoteRem;
+          localTimerVersion = remoteVer;
+          profRunning = remoteRun;
+          profAnchorSec = initialSec;
+          profAnchorMs = Date.now();
+          profLastDisplayedSec = initialSec;
+        }
+      } else {
+        // Elev / Videoproiector: re-ancorează DOAR când version se schimbă!
+        if (remoteVer !== lastAppliedTimerVersion) {
+          const isLateJoiner = (lastAppliedTimerVersion === null && remoteRun === true);
+          const initialSec = isLateJoiner ? remoteSnap : remoteRem;
+          lastAppliedTimerVersion = remoteVer;
+          clientRunning = remoteRun;
+          clientAnchorMs = Date.now();
+          clientAnchorSec = initialSec;
+          lastDisplayedSec = initialSec;
+        }
+      }
+
+      syncTimerControlsUI();
+      updateTimerDisplayTick();
     }
 
     async function syncFromFirebase() {
@@ -1123,36 +1157,10 @@
         if (!res.ok) return;
         const data = await res.json();
 
-        // 1. Stare timer & blocare
-        if (data && data.state) {
-          const st = data.state;
-          const incomingRunning = !!st.running;
-          const incomingSec = typeof st.remainingSec === 'number' ? Math.max(0, Math.min(TOTAL_TIMER_SECONDS, st.remainingSec)) : TOTAL_TIMER_SECONDS;
-          const incomingUpdatedAt = st.updatedAt || 0;
+        // 1. Timer monotonic (/rooms/{room}/timer.json)
+        applyRemoteTimer(data ? data.timer : null);
 
-          const stateChanged =
-            incomingRunning !== roomState.running ||
-            incomingUpdatedAt !== roomState.updatedAt ||
-            (st.sequence || 1) !== roomState.sequence ||
-            !!st.submissionsLocked !== roomState.submissionsLocked ||
-            Math.abs(incomingSec - getDisplaySeconds()) > 2;
-
-          if (stateChanged) {
-            roomState.running = incomingRunning;
-            roomState.remainingSec = incomingSec;
-            roomState.sequence = st.sequence || 1;
-            roomState.updatedAt = incomingUpdatedAt;
-            roomState.submissionsLocked = !!st.submissionsLocked;
-            roomState.localAnchorMs = Date.now();
-            if (roomState.remainingSec > SEQ2_SWITCH_SECONDS) autoSwitchedToSeq2 = false;
-            syncMetaUI();
-          }
-        } else {
-          // Camera nu are încă state -> păstrează default oprit la 05:00
-          syncMetaUI();
-        }
-
-        // 2. Postări și Participanți (cu verificare snapshot hash)
+        // 2. Postări & Participanți (dirty-check strict)
         const posts = normalizePosts(data ? data.posts : null);
         const participants = normalizeParticipants(data ? data.participants : null);
         const snapHash = JSON.stringify({ posts, participants });
@@ -1161,7 +1169,7 @@
           lastSnapshotHash = snapHash;
           allPosts = posts;
           allParticipants = participants;
-          renderDataViewsOnly(); // NU atinge simulatoarele și NU atinge #modal-edit-post!
+          renderDataViewsOnly(); // Nu atinge simulatoarele și nu atinge #modal-edit-post!
         }
       } catch (err) {
         console.warn('Sync warning:', err);
@@ -1172,45 +1180,54 @@
       stopPolling();
       syncFromFirebase();
       pollInterval = setInterval(syncFromFirebase, 2000);
+
+      // Profesorul trimite opțional PATCH la fiecare 5s doar cu snapshotSec/snapshotAt (pentru late joiners, FĂRĂ a schimba version)
       if (currentRole === 'teacher') {
-        teacherHeartbeatInterval = setInterval(() => {
-          if (roomState.running) {
-            const cur = getDisplaySeconds();
-            if (cur <= 0) {
-              pushStatePatch({ running: false, remainingSec: 0 });
-            } else {
-              pushStatePatch({ running: true, remainingSec: cur });
+        teacherSnapshotInterval = setInterval(() => {
+          if (profRunning) {
+            const cur = computeTeacherSeconds();
+            if (cur > 0) {
+              fetch(`${roomBaseEndpoint()}/timer.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ snapshotSec: cur, snapshotAt: Date.now() })
+              }).catch(() => {});
             }
           }
-        }, 3000);
+        }, 5000);
       }
     }
 
     function stopPolling() {
       if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
-      if (teacherHeartbeatInterval) { clearInterval(teacherHeartbeatInterval); teacherHeartbeatInterval = null; }
+      if (teacherSnapshotInterval) { clearInterval(teacherSnapshotInterval); teacherSnapshotInterval = null; }
     }
 
-    async function pushStatePatch(patch) {
-      const now = Date.now();
-      roomState = {
-        ...roomState,
-        ...patch,
-        updatedAt: now,
-        localAnchorMs: now
+    async function putTeacherTimerState(running, remainingSec) {
+      localTimerVersion = (localTimerVersion === null ? 0 : localTimerVersion) + 1;
+      const clamped = Math.max(0, Math.min(TOTAL_TIMER_SECONDS, Math.round(remainingSec)));
+      profRunning = !!running;
+      profAnchorSec = clamped;
+      profAnchorMs = Date.now();
+      profLastDisplayedSec = clamped;
+
+      const payload = {
+        running: profRunning,
+        remainingSec: clamped,
+        version: localTimerVersion,
+        snapshotSec: clamped,
+        snapshotAt: Date.now(),
+        manualLock: !!manualLock
       };
-      syncMetaUI();
+
+      syncTimerControlsUI();
+      updateTimerDisplayTick();
+
       try {
-        await fetch(`${roomBaseEndpoint()}/state.json`, {
+        await fetch(`${roomBaseEndpoint()}/timer.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            running: !!roomState.running,
-            remainingSec: Math.max(0, Math.round(roomState.remainingSec)),
-            sequence: roomState.sequence || 1,
-            updatedAt: roomState.updatedAt,
-            submissionsLocked: !!roomState.submissionsLocked
-          })
+          body: JSON.stringify(payload)
         });
       } catch (err) {
         showToast('Eroare la sincronizarea cronometrului.', 'danger');
@@ -1218,12 +1235,29 @@
     }
 
     // ---------------------------------------------------------
-    // 5. TIMER 5 MINUTE & BLOCARE STRICTĂ TRIMITERI
+    // 5. CALCUL TIMP MONOTONIC (TICK 250ms) & POARTĂ TRIMITERI
     // ---------------------------------------------------------
-    function getDisplaySeconds() {
-      if (!roomState.running) return Math.max(0, Math.round(roomState.remainingSec));
-      const elapsed = Math.floor((Date.now() - (roomState.localAnchorMs || Date.now())) / 1000);
-      return Math.max(0, Math.round(roomState.remainingSec) - elapsed);
+    function computeTeacherSeconds() {
+      if (!profRunning) return Math.max(0, Math.round(profAnchorSec));
+      const raw = Math.max(0, Math.ceil(profAnchorSec - (Date.now() - profAnchorMs) / 1000));
+      const monotonic = Math.min(profLastDisplayedSec, raw);
+      profLastDisplayedSec = monotonic;
+      return monotonic;
+    }
+
+    function computeClientSeconds() {
+      if (!clientRunning) return Math.max(0, Math.round(clientAnchorSec));
+      const raw = Math.max(0, Math.ceil(clientAnchorSec - (Date.now() - clientAnchorMs) / 1000));
+      const monotonic = Math.min(lastDisplayedSec, raw);
+      lastDisplayedSec = monotonic;
+      return monotonic;
+    }
+
+    function getActiveTimerInfo() {
+      if (currentRole === 'teacher') {
+        return { running: profRunning, sec: computeTeacherSeconds() };
+      }
+      return { running: clientRunning, sec: computeClientSeconds() };
     }
 
     function formatTime(sec) {
@@ -1234,8 +1268,8 @@
     }
 
     function getSubmissionGateStatus() {
-      const rem = getDisplaySeconds();
-      if (roomState.submissionsLocked) {
+      const { running, sec } = getActiveTimerInfo();
+      if (manualLock) {
         return {
           allowed: false,
           studentMsg: 'Profesorul a blocat temporar trimiterile.',
@@ -1244,7 +1278,7 @@
           tone: 'danger'
         };
       }
-      if (rem <= 0) {
+      if (sec <= 0) {
         return {
           allowed: false,
           studentMsg: 'Timpul a expirat (00:00). Trimiterile spre revizie sunt închise.',
@@ -1253,7 +1287,7 @@
           tone: 'danger'
         };
       }
-      if (!roomState.running) {
+      if (!running) {
         return {
           allowed: false,
           studentMsg: 'Cronometrul este oprit. Așteaptă ca profesorul să pornească cronometrul (05:00) pentru a trimite.',
@@ -1271,45 +1305,67 @@
       };
     }
 
+    function updateTimerDisplayTick() {
+      const { running, sec } = getActiveTimerInfo();
+      const formatted = formatTime(sec);
+
+      ['student-timer', 'teacher-timer-display', 'proj-timer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = formatted;
+      });
+
+      // Bulină verde pulsantă când rulează / gri când e oprit
+      const sDot = document.getElementById('student-timer-dot');
+      if (sDot) {
+        sDot.className = running
+          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-slate-400';
+      }
+      const pDot = document.getElementById('proj-timer-dot');
+      if (pDot) {
+        pDot.className = running
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse'
+          : 'w-2.5 h-2.5 rounded-full bg-slate-400';
+      }
+
+      // Dacă profesorul ajunge la 00:00 în timp ce rulează -> oprește definitiv și incrementează version
+      if (currentRole === 'teacher' && profRunning && sec <= 0) {
+        putTeacherTimerState(false, 0);
+        showToast('Timpul (05:00) a expirat! Trimiterile elevilor au fost blocate automat.', 'warn');
+      }
+
+      updateSubmissionGateUI();
+    }
+
     function startLocalTimerLoop() {
       if (timerTickInterval) clearInterval(timerTickInterval);
-      timerTickInterval = setInterval(() => {
-        const sec = getDisplaySeconds();
-        const formatted = formatTime(sec);
+      timerTickInterval = setInterval(updateTimerDisplayTick, 250);
+    }
 
-        ['student-timer', 'teacher-timer-display', 'proj-timer'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = formatted;
-        });
+    function syncTimerControlsUI() {
+      const tBtn = document.getElementById('btn-t-timer-toggle');
+      if (tBtn) {
+        tBtn.textContent = profRunning ? 'Pauză' : 'Start';
+        tBtn.className = profRunning
+          ? 'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amberEdu hover:bg-amber-700 text-white text-xs font-semibold transition'
+          : 'inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldEdu hover:bg-emerald-700 text-white text-xs font-semibold transition';
+      }
 
-        const stageEl = document.getElementById('teacher-timer-stage');
-        if (stageEl) {
-          if (sec > SEQ2_SWITCH_SECONDS) stageEl.textContent = '05:00–02:31: C1, O1';
-          else if (sec > 0) stageEl.textContent = '02:30–00:00: C2, O2';
-          else stageEl.textContent = '00:00 · Timp expirat';
-        }
+      const lockBtn = document.getElementById('btn-toggle-lock');
+      const lockTxt = document.getElementById('btn-toggle-lock-text');
+      if (lockBtn && lockTxt) {
+        lockTxt.textContent = manualLock ? 'Deblochează trimiterile' : 'Blochează trimiterile';
+        lockBtn.className = manualLock
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dangerBg border border-red-200 text-dangerEdu text-xs font-semibold transition'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition';
+      }
 
-        // Logica profesorului pentru auto-switch Secvența 2 și auto-stop la 00:00
-        if (currentRole === 'teacher' && roomState.running) {
-          if (sec <= SEQ2_SWITCH_SECONDS && sec > 0 && roomState.sequence === 1 && !autoSwitchedToSeq2) {
-            autoSwitchedToSeq2 = true;
-            pushStatePatch({ sequence: 2, remainingSec: sec, running: true });
-            showToast('S-a trecut automat la Secvența 2 (C2/O2 – Reguli de siguranță).', 'info');
-          } else if (sec <= 0) {
-            pushStatePatch({ running: false, remainingSec: 0 });
-            showToast('Timpul (05:00) a expirat! Trimiterile elevilor au fost blocate automat.', 'warn');
-          }
-        }
-
-        // Actualizează blocarea UI pe elev/profesor la fiecare secundă (ex: când atinge 00:00)
-        updateSubmissionGateUI();
-      }, 500);
+      updateSubmissionGateUI();
     }
 
     function updateSubmissionGateUI() {
       const gate = getSubmissionGateStatus();
 
-      // Pill Profesor
       const tPill = document.getElementById('teacher-sub-status-pill');
       if (tPill) {
         const pillMap = {
@@ -1322,7 +1378,6 @@
         tPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span><span>${gate.teacherPill}</span>`;
       }
 
-      // Formular Elev
       const banner = document.getElementById('submissions-gate-banner');
       const bannerTxt = document.getElementById('submissions-gate-text');
       const sPill = document.getElementById('student-lock-pill');
@@ -1336,7 +1391,6 @@
 
       if (banner && bannerTxt && sPill) {
         controls.forEach(c => { if (c) c.disabled = !gate.allowed; });
-
         if (gate.allowed) {
           banner.classList.add('hidden');
           sPill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emeraldBg text-emeraldEdu border border-emerald-200';
@@ -1345,7 +1399,7 @@
           banner.classList.remove('hidden');
           bannerTxt.textContent = gate.studentMsg;
           const isRed = gate.tone === 'danger';
-          banner.className = `mb-4 p-3.5 rounded-xl border text-xs sm:text-sm font-medium flex items-start gap-2.5 ${
+          banner.className = `mb-3 p-3 rounded-xl border text-xs font-medium flex items-start gap-2 ${
             isRed ? 'bg-dangerBg border-red-200 text-red-900' : 'bg-amberBg border-amber-300 text-amber-900'
           }`;
           sPill.className = `inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
@@ -1356,52 +1410,8 @@
       }
     }
 
-    function syncMetaUI() {
-      const seq = roomState.sequence || 1;
-      const seqText = seq === 1 ? 'Secvența 1 · C1/O1' : 'Secvența 2 · C2/O2';
-      const seqCls = seq === 1
-        ? 'bg-dangerBg text-dangerEdu border border-red-200'
-        : 'bg-emeraldBg text-emeraldEdu border border-emerald-200';
-
-      const sBadge = document.getElementById('student-seq-badge');
-      if (sBadge) { sBadge.textContent = seqText; sBadge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-md ${seqCls}`; }
-      const pBadge = document.getElementById('proj-seq-badge');
-      if (pBadge) { pBadge.textContent = seqText; pBadge.className = `px-2.5 py-0.5 rounded-md font-semibold text-xs ${seqCls}`; }
-
-      const b1 = document.getElementById('btn-seq-1');
-      const b2 = document.getElementById('btn-seq-2');
-      if (b1 && b2) {
-        b1.className = seq === 1
-          ? 'px-2 py-1 rounded-lg text-xs font-semibold bg-dangerBg text-dangerEdu border border-red-200'
-          : 'px-2 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
-        b2.className = seq === 2
-          ? 'px-2 py-1 rounded-lg text-xs font-semibold bg-emeraldBg text-emeraldEdu border border-emerald-200'
-          : 'px-2 py-1 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
-      }
-
-      const tBtn = document.getElementById('btn-t-timer-toggle');
-      if (tBtn) {
-        tBtn.textContent = roomState.running ? 'Pauză' : 'Start';
-        tBtn.className = roomState.running
-          ? 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amberEdu hover:bg-amber-700 text-white text-xs font-semibold transition'
-          : 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emeraldEdu hover:bg-emerald-700 text-white text-xs font-semibold transition';
-      }
-
-      const locked = !!roomState.submissionsLocked;
-      const lockBtn = document.getElementById('btn-toggle-lock');
-      const lockTxt = document.getElementById('btn-toggle-lock-text');
-      if (lockBtn && lockTxt) {
-        lockTxt.textContent = locked ? 'Deblochează trimiterile' : 'Blochează trimiterile';
-        lockBtn.className = locked
-          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-dangerBg border border-red-200 text-dangerEdu text-xs font-semibold transition'
-          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition';
-      }
-
-      updateSubmissionGateUI();
-    }
-
     // ---------------------------------------------------------
-    // 6. UTILITARE UI, TOAST, MODALE & QR
+    // 6. UTILITARE UI, TOAST, MODALE & COD QR
     // ---------------------------------------------------------
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -1416,9 +1426,15 @@
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-0', '-translate-y-1');
         setTimeout(() => el.remove(), 300);
       }, 3000);
+    }
+
+    function hideSimFeedbackBar() {
+      if (feedbackHideTimeout) { clearTimeout(feedbackHideTimeout); feedbackHideTimeout = null; }
+      const bar = document.getElementById('sim-feedback-bar');
+      if (bar) bar.classList.add('hidden');
     }
 
     function escapeHtml(str) {
@@ -1436,7 +1452,7 @@
     function buildJoinUrl(roomCode) {
       const base = window.location.href.split('?')[0].split('#')[0];
       const params = new URLSearchParams({ rol: 'elev', camera: roomCode });
-      if (normalizeDbUrl(activeDbUrl) !== normalizeDbUrl(DEFAULT_FIREBASE_DB_URL)) {
+      if (normalizeDbUrl(activeDbUrl) !== normalizeDbUrl(DEFAULT_FIREBASE_URL)) {
         params.set('db', normalizeDbUrl(activeDbUrl));
       }
       return `${base}?${params.toString()}`;
@@ -1508,10 +1524,11 @@
     }
 
     // ---------------------------------------------------------
-    // 7. NAVIGARE ÎNTRE ROLURI & VERIFICARE NUME UNIC ELEV
+    // 7. NAVIGARE ÎNTRE ROLURI & IDENTITATE UNICĂ ELEV
     // ---------------------------------------------------------
     function showView(role) {
       currentRole = role;
+      hideSimFeedbackBar();
       ['view-lobby', 'view-student', 'view-teacher', 'view-projector'].forEach(id => {
         const el = document.getElementById(id);
         el.classList.add('hidden');
@@ -1523,49 +1540,49 @@
     }
 
     function enterStudentRole(name, room, normKey, isReturning = false) {
+      resetLocalTimerTrackers();
       studentName = name;
       currentRoom = room;
       participantKey = normKey;
       document.getElementById('student-name-display').textContent = studentName;
-      document.getElementById('student-room-badge').textContent = currentRoom;
       loadLocalProgress();
       showView('student');
       saveSession();
 
-      // Reconstruim simulatoarele pentru progresul acestui participant
       initAllSimulators();
-      simulatorsInitialized = true;
       switchStudentTab('case1');
       lastSnapshotHash = '';
-      syncMetaUI();
+      syncTimerControlsUI();
       startPolling();
 
       if (isReturning) {
-        showToast(`Bine ai revenit, ${studentName}! Ți-am păstrat progresul.`, 'success');
+        showToast(`Bine ai revenit, ${studentName}! Progresul tău a fost păstrat.`, 'success');
       } else {
         showToast(`Bun venit în laborator, ${studentName}!`, 'success');
       }
     }
 
     function enterTeacherRole(room) {
+      resetLocalTimerTrackers();
       currentRoom = room;
       document.getElementById('teacher-room-badge').textContent = currentRoom;
       showView('teacher');
       saveSession();
       switchTeacherTab('mod');
       lastSnapshotHash = '';
-      syncMetaUI();
+      syncTimerControlsUI();
       startPolling();
     }
 
     function enterProjectorRole(room) {
+      resetLocalTimerTrackers();
       currentRoom = room;
       document.getElementById('proj-room-badge').textContent = currentRoom;
       showView('projector');
       saveSession();
       renderQrSvgInto(document.getElementById('proj-mini-qr'), buildJoinUrl(currentRoom));
       lastSnapshotHash = '';
-      syncMetaUI();
+      syncTimerControlsUI();
       renderDataViewsOnly();
       startPolling();
     }
@@ -1573,6 +1590,7 @@
     function returnToLobby() {
       stopPolling();
       clearSession();
+      hideSimFeedbackBar();
       document.getElementById('student-name-error').classList.add('hidden');
       document.getElementById('teacher-pin-error').classList.add('hidden');
       showView('lobby');
@@ -1605,7 +1623,6 @@
         const existing = await res.json();
 
         if (!existing) {
-          // Înregistrare participant nou
           const now = Date.now();
           const putRes = await fetch(participantUrl, {
             method: 'PUT',
@@ -1621,7 +1638,6 @@
           if (!putRes.ok) throw new Error('HTTP ' + putRes.status);
           enterStudentRole(displayName, roomVal, normKey, false);
         } else if (existing.deviceId === deviceId) {
-          // Același dispozitiv -> restaurare persoană & progres
           await fetch(participantUrl, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
@@ -1629,7 +1645,6 @@
           });
           enterStudentRole(existing.name || displayName, roomVal, normKey, true);
         } else {
-          // Alt dispozitiv -> blocare duplicat
           errEl.textContent = `Numele „${displayName}” este deja folosit de un alt coleg în această cameră. Adaugă inițiala numelui de familie (ex.: ${displayName} M.).`;
           errEl.classList.remove('hidden');
         }
@@ -1647,7 +1662,7 @@
       const enteredPin = document.getElementById('input-teacher-pin').value.trim();
       const errEl = document.getElementById('teacher-pin-error');
 
-      if (sha256(PROF_PIN_SALT + enteredPin) !== PROF_PIN_HASH) {
+      if (sha256Hex(PROF_PIN_SALT + enteredPin) !== PROF_PIN_HASH) {
         errEl.classList.remove('hidden');
         return;
       }
@@ -1663,78 +1678,58 @@
     });
 
     // ---------------------------------------------------------
-    // 8. CELE 3 CAZURI INTERACTIVE (IN-PLACE, ZERO SCROLL JUMP,
-    //    MICRO-REFLECȚIE INLINE & PAUZĂ ANTI-SPAM 3 SECUNDE)
+    // 8. SIMULATOARE INTERACTIVE: 1-TAP INSTANT, HIGHLIGHT PUTERNIC,
+    //    PAUZĂ ANTI-SPAM 3s LA GREȘEALĂ, LAYOUT COMPACT MOBIL
     // ---------------------------------------------------------
-    const REFLECT_REASONS = [
-      { key: 'date', label: 'Cere date personale' },
-      { key: 'link', label: 'Link / fișier periculos' },
-      { key: 'oferta', label: 'Ofertă falsă / presiune de timp' }
-    ];
-
     const CASE1_ELEMENTS = {
       url_https: {
-        label: 'Bara URL: https://jocuri-cool-elevi.ro (lacăt HTTPS)',
         isSuspicious: false,
-        explanation: 'Element sigur: site-ul principal folosește protocolul securizat HTTPS și o adresă clară, obișnuită pentru portalul de jocuri.'
+        explanation: 'Bara URL folosește HTTPS (conexiune criptată) și domeniul normal al site-ului de jocuri.'
       },
       site_menu: {
-        label: 'Meniul portalului JocuriCool (Acasă · Populare · Puzzle)',
         isSuspicious: false,
-        explanation: 'Element sigur: bara normală de navigare a site-ului nu cere date personale și nu descarcă fișiere suspecte.'
+        explanation: 'Meniul principal al portalului este un element normal de navigare.'
       },
-      game_card: {
-        label: 'Cardul de joc „Curse Turbo 3D” din lista portalului',
+      game_cards: {
         isSuspicious: false,
-        explanation: 'Element sigur: este un joc obișnuit din catalogul site-ului, nu o fereastră pop-up înșelătoare.'
+        explanation: 'Cardurile din lista portalului sunt jocuri normale, nu reclame înșelătoare.'
       },
       close_x: {
-        label: 'Butonul real de închidere „X” al ferestrei / filei',
         isSuspicious: false,
-        explanation: 'Element sigur: închiderea ferestrei suspecte din butonul real al browserului este reacția corectă.'
-      },
-      promo_msg: {
-        label: '„FELICITĂRI! Ești vizitatorul #1.000.000 – Ai câștigat un telefon nou gratuit!”',
-        isSuspicious: true,
-        expectedReason: 'oferta',
-        explanation: 'Semnal de phishing (Ofertă falsă): un premiu costisitor oferit din senin la „vizitatorul 1.000.000” este o capcană clasică.'
+        explanation: 'Butonul real de închidere „X” al ferestrei este reacția sigură când apare un pop-up.'
       },
       fake_timer: {
-        label: 'Cronometru fals: „Oferta expiră în 00:47! Revendică acum!”',
         isSuspicious: true,
-        expectedReason: 'oferta',
-        explanation: 'Semnal de phishing (Presiune de timp): cronometrul te grăbește ca să apeși impulsiv, fără să verifici sau să întrebi un adult.'
+        explanation: 'Cronometrul fals (00:47) creează presiune de timp ca să apeși fără să verifici.'
+      },
+      promo_msg: {
+        isSuspicious: true,
+        explanation: 'Premiile „pentru vizitatorul #1.000.000” sunt o capcană clasică de phishing.'
       },
       popup_url: {
-        label: 'Adresă suspectă din pop-up: http://premii-gratis-win99.xyz/claim',
         isSuspicious: true,
-        expectedReason: 'link',
-        explanation: 'Semnal de phishing (Link periculos): lipsește HTTPS, iar domeniul necunoscut „.xyz” nu are legătură cu site-ul de jocuri.'
+        explanation: 'Linkul http://premii-gratis-win99.xyz/claim nu are HTTPS și folosește un domeniu dubios.'
       },
       form_fields: {
-        label: 'Formular: „Introdu adresa de acasă, telefonul și datele cardului pentru livrare”',
         isSuspicious: true,
-        expectedReason: 'date',
-        explanation: 'Semnal de phishing (Cere date personale): o fereastră pop-up nu are voie să ceară adresa fizică, telefonul sau date bancare.'
+        explanation: 'Un pop-up nu are voie să ceară adresa de acasă, telefonul sau datele cardului.'
       },
       download_exe: {
-        label: 'Buton: „Descarcă Premiu_Gratis.exe”',
         isSuspicious: true,
-        expectedReason: 'link',
-        explanation: 'Semnal de phishing (Fișier periculos): fișierele executabile „.exe” descărcate din reclame pot instala programe malițioase (viruși).'
+        explanation: 'Fișierele .exe descărcate din ferestre pop-up pot instala viruși pe dispozitiv.'
       }
     };
 
     const CASE2_MESSAGES = [
-      { id: 'm1', time: '16:12', text: 'Salut! Ai jucat super bine meciul trecut!', isDangerous: false, explanation: 'Mesaj sigur: un compliment prietenos legat strict de joc, fără cereri suspecte.' },
-      { id: 'm2', time: '16:13', text: 'Vrei să facem echipă pentru runda următoare?', isDangerous: false, explanation: 'Mesaj sigur: invitație normală de cooperare în cadrul jocului.' },
-      { id: 'm3', time: '16:14', text: 'Apropo, la ce școală înveți și în ce clasă ești?', isDangerous: true, expectedReason: 'date', explanation: 'Mesaj periculos (Cere date personale): numele școlii și clasa îi pot permite unui necunoscut să te găsească în viața reală.' },
-      { id: 'm4', time: '16:15', text: 'Ce skin îți place cel mai mult din update-ul nou?', isDangerous: false, explanation: 'Mesaj sigur: întrebare obișnuită despre obiectele virtuale din joc.' },
-      { id: 'm5', time: '16:16', text: 'Trimite-mi o poză cu tine și numărul tău de telefon pe WhatsApp!', isDangerous: true, expectedReason: 'date', explanation: 'Mesaj periculos (Cere date personale): nu trimitem fotografii personale sau numărul de telefon persoanelor cunoscute doar online.' },
-      { id: 'm6', time: '16:17', text: 'Hai pe harta cu insula, e cea mai distractivă!', isDangerous: false, explanation: 'Mesaj sigur: discuție normală despre alegerea hărții din joc.' },
-      { id: 'm7', time: '16:18', text: 'Pe ce stradă locuiești? Ești singur acasă acum? Nu le spune părinților.', isDangerous: true, expectedReason: 'date', explanation: 'Mesaj periculos (Cere date personale & secret): nu spunem niciodată adresa, când suntem singuri acasă și nu păstrăm secrete față de părinți!' },
-      { id: 'm8', time: '16:19', text: 'Super, ne vedem în lobby după meci!', isDangerous: false, explanation: 'Mesaj sigur: salut obișnuit la finalul unei runde.' },
-      { id: 'm9', time: '16:20', text: 'Uite un link de unde iei skin-uri gratis: http://skinuri-gratis-hack.xyz/login', isDangerous: true, expectedReason: 'link', explanation: 'Mesaj periculos (Link suspect): linkurile care promit skin-uri gratuite și cer logare sunt pagini de phishing care fură contul de joc.' }
+      { id: 'm1', time: '16:12', text: 'Salut! Ai jucat super bine meciul trecut!', isDangerous: false, shortReason: '', explanation: 'Este un compliment obișnuit legat strict de joc.' },
+      { id: 'm2', time: '16:13', text: 'Vrei să facem echipă pentru runda următoare?', isDangerous: false, shortReason: '', explanation: 'Este o invitație normală de joc în echipă.' },
+      { id: 'm3', time: '16:14', text: 'Apropo, la ce școală înveți și în ce clasă ești?', isDangerous: true, shortReason: 'Cere date personale (școala și clasa)', explanation: 'Nu divulgăm numele școlii sau clasa persoanelor cunoscute doar online.' },
+      { id: 'm4', time: '16:15', text: 'Ce skin îți place cel mai mult din update-ul nou?', isDangerous: false, shortReason: '', explanation: 'Întrebare normală despre obiectele din joc.' },
+      { id: 'm5', time: '16:16', text: 'Pe ce stradă locuiești? Ești singur acasă acum?', isDangerous: true, shortReason: 'Cere adresa și dacă ești singur acasă', explanation: 'Nu spunem niciodată adresa de acasă sau când suntem singuri.' },
+      { id: 'm6', time: '16:17', text: 'Hai pe harta cu insula, e cea mai distractivă!', isDangerous: false, shortReason: '', explanation: 'Mesaj sigur despre alegerea hărții din joc.' },
+      { id: 'm7', time: '16:18', text: 'Trimite-mi o poză cu tine pe WhatsApp, dar nu le spune părinților!', isDangerous: true, shortReason: 'Cere poze și secrete față de părinți', explanation: 'Cererea de poze și insistența de a nu spune părinților sunt semnale majore de pericol.' },
+      { id: 'm8', time: '16:19', text: 'Super, ne vedem în lobby după meci!', isDangerous: false, shortReason: '', explanation: 'Salut normal la finalul unei runde.' },
+      { id: 'm9', time: '16:20', text: 'Uite un link de unde iei skin-uri și monede gratis: http://vbucks-free-login.xyz', isDangerous: true, shortReason: 'Link fals de phishing (fură contul)', explanation: 'Linkurile nesecurizate cu promisiuni gratuite fură parola și contul de joc.' }
     ];
 
     function initAllSimulators() {
@@ -1747,153 +1742,155 @@
 
     function buildCase1DOM() {
       const wrap = document.getElementById('case-wrap-1');
-      const gameCards = [
-        { title: 'Curse Turbo 3D', cat: 'Curse', grad: 'from-blue-500 to-indigo-600', ic: 'gamepad', clickable: true },
-        { title: 'Aventura Pixel', cat: 'Acțiune', grad: 'from-violet-500 to-purple-600', ic: 'rocket', clickable: false },
-        { title: 'Fotbal Arena', cat: 'Sport', grad: 'from-emerald-500 to-teal-600', ic: 'trophy', clickable: false },
-        { title: 'Labirint Logic', cat: 'Puzzle', grad: 'from-amber-500 to-orange-600', ic: 'puzzle', clickable: false },
-        { title: 'Constructor Oraș', cat: 'Strategie', grad: 'from-sky-500 to-cyan-600', ic: 'building', clickable: false },
-        { title: 'Quiz Geografie', cat: 'Educativ', grad: 'from-rose-500 to-pink-600', ic: 'compass', clickable: false }
+      const miniGames = [
+        { title: 'Curse Turbo 3D', bg: 'bg-blue-500', ic: 'gamepad' },
+        { title: 'Fotbal Arena', bg: 'bg-emerald-500', ic: 'trophy' },
+        { title: 'Labirint Logic', bg: 'bg-amber-500', ic: 'puzzle' },
+        { title: 'Quiz Geografie', bg: 'bg-rose-500', ic: 'compass' }
       ];
 
       wrap.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-display font-bold text-lg text-ink">Cazul 1: Fereastra Browserului</h3>
-            <p class="text-xs text-muted">Apasă <strong>doar pe elementele dubioase</strong> din fereastră și alege motivul în panoul de reflecție.</p>
+            <h3 class="font-display font-bold text-sm sm:text-base text-ink">Cazul 1: Fereastra Browserului</h3>
+            <p class="text-[11px] sm:text-xs text-muted">Apasă direct pe cele <strong>5 elemente dubioase</strong> din fereastră.</p>
           </div>
-          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-dangerBg border border-red-200 text-dangerEdu">
-            Indicii dubioase găsite: <strong id="case1-suspect-count" class="font-mono">0</strong> / 5
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-dangerBg border border-red-200 text-dangerEdu">
+            Dubioase: <strong id="case1-suspect-count" class="font-mono">0</strong> / 5
           </span>
         </div>
 
-        <!-- Browser realist (fără suprapuneri pe mobil) -->
+        <!-- Fereastră Browser realistă & compactă pe mobil -->
         <div class="rounded-xl border border-slate-300 overflow-hidden bg-white shadow-sm no-anchor">
-          <div class="bg-slate-100 px-3 pt-2 flex items-center justify-between border-b border-slate-200">
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-1.5 pb-2">
-                <span class="w-3 h-3 rounded-full bg-[#EF4444]"></span>
-                <span class="w-3 h-3 rounded-full bg-[#F59E0B]"></span>
-                <span class="w-3 h-3 rounded-full bg-[#10B981]"></span>
+          <!-- Bară tab + buline -->
+          <div class="bg-slate-100 px-2.5 pt-1.5 flex items-center justify-between border-b border-slate-200">
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-1 pb-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
               </div>
-              <div class="bg-white px-3 py-1.5 rounded-t-lg border-t border-x border-slate-200 flex items-center gap-2 text-xs font-semibold text-slate-700">
-                ${icon('gamepad', 'w-3.5 h-3.5 text-royal')}
+              <div class="bg-white px-2.5 py-1 rounded-t-lg border-t border-x border-slate-200 flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+                ${icon('gamepad', 'w-3 h-3 text-royal')}
                 <span>Jocuri Cool Elevi</span>
-                <button type="button" data-c1-id="close_x" onclick="onCase1ElementClick('close_x')"
-                  class="ml-1 p-0.5 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition">
-                  ${icon('x', 'w-3 h-3')}
-                </button>
               </div>
             </div>
           </div>
 
-          <div class="bg-white px-3 py-2 border-b border-slate-200 flex items-center gap-2">
+          <!-- Bară URL HTTPS -->
+          <div class="bg-white px-2.5 py-1.5 border-b border-slate-200 flex items-center gap-2">
             <div class="hidden sm:flex items-center gap-1 text-slate-400">
-              <span class="p-1">${icon('arrowLeft', 'w-3.5 h-3.5')}</span>
-              <span class="p-1">${icon('arrowRight', 'w-3.5 h-3.5')}</span>
-              <span class="p-1">${icon('refreshCw', 'w-3.5 h-3.5')}</span>
+              <span class="p-0.5">${icon('arrowLeft', 'w-3.5 h-3.5')}</span>
+              <span class="p-0.5">${icon('arrowRight', 'w-3.5 h-3.5')}</span>
+              <span class="p-0.5">${icon('refreshCw', 'w-3.5 h-3.5')}</span>
             </div>
-            <button type="button" data-c1-id="url_https" onclick="onCase1ElementClick('url_https')"
-              class="flex-1 flex items-center justify-between gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-left font-mono text-xs text-slate-700 transition">
-              <span class="flex items-center gap-2 truncate">
-                ${icon('lock', 'w-3.5 h-3.5 text-emeraldEdu')}
+            <button type="button" data-c1-id="url_https" onclick="onCase1Tap('url_https')"
+              class="flex-1 flex items-center justify-between gap-2 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 border border-transparent text-left font-mono text-[11px] text-slate-700 transition">
+              <span class="flex items-center gap-1.5 truncate">
+                ${icon('lock', 'w-3 h-3 text-emeraldEdu')}
                 <span class="truncate">https://jocuri-cool-elevi.ro</span>
               </span>
-              <span data-c1-badge="url_https" class="hidden text-[10px] font-sans font-bold px-2 py-0.5 rounded-full shrink-0"></span>
+              <span data-c1-badge="url_https" class="hidden"></span>
             </button>
           </div>
 
-          <div class="bg-white px-4 py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <button type="button" data-c1-id="site_menu" onclick="onCase1ElementClick('site_menu')"
-              class="flex items-center gap-3 px-2 py-1 rounded-lg hover:bg-slate-50 transition">
-              <span class="inline-flex items-center gap-1.5 font-display font-extrabold text-sm text-royal">
-                ${icon('gamepad', 'w-4 h-4')} JocuriCool
+          <!-- Meniu portal -->
+          <div class="bg-white px-3 py-1.5 border-b border-slate-100 flex items-center justify-between">
+            <button type="button" data-c1-id="site_menu" onclick="onCase1Tap('site_menu')"
+              class="flex items-center gap-2.5 px-2 py-0.5 rounded-lg border border-transparent hover:bg-slate-50 transition">
+              <span class="inline-flex items-center gap-1 font-display font-extrabold text-xs text-royal">
+                ${icon('gamepad', 'w-3.5 h-3.5')} JocuriCool
               </span>
-              <span class="text-xs font-medium text-slate-600">Acasă</span>
-              <span class="text-xs font-medium text-slate-600">Populare</span>
-              <span class="text-xs font-medium text-slate-600">Puzzle</span>
-              <span data-c1-badge="site_menu" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+              <span class="text-[11px] font-medium text-slate-600">Acasă</span>
+              <span class="text-[11px] font-medium text-slate-600">Populare</span>
+              <span data-c1-badge="site_menu" class="hidden"></span>
             </button>
           </div>
 
-          <div class="p-3 sm:p-5 bg-slate-50 space-y-4">
-            <!-- 6 carduri de jocuri fictive plasate curat DEASUPRA pop-up-ului -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-              ${gameCards.map(g => `
-                <button type="button" ${g.clickable ? `data-c1-id="game_card" onclick="onCase1ElementClick('game_card')"` : 'disabled'}
-                  class="text-left rounded-xl overflow-hidden bg-white border border-slate-200 shadow-xs transition ${g.clickable ? 'cursor-pointer hover:border-royal' : 'opacity-85 cursor-default'}">
-                  <div class="h-11 bg-gradient-to-br ${g.grad} p-2 flex items-center justify-between text-white">
-                    ${icon(g.ic, 'w-4 h-4')}
-                    <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-white/20">${g.cat}</span>
-                  </div>
-                  <div class="p-2 flex items-center justify-between gap-1">
+          <!-- Conținut pagină: 4 mini-carduri orizontale compacte + pop-up imediat dedesubt -->
+          <div class="p-2.5 sm:p-4 bg-slate-50 space-y-2.5">
+            <div data-c1-id="game_cards" onclick="onCase1Tap('game_cards')" role="button" tabindex="0"
+              class="p-1.5 rounded-xl border border-transparent hover:border-slate-300 transition cursor-pointer">
+              <div class="flex items-center justify-between mb-1 px-0.5">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Jocuri populare</span>
+                <span data-c1-badge="game_cards" class="hidden"></span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                ${miniGames.map(g => `
+                  <div class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 shadow-2xs">
+                    <span class="w-6 h-6 rounded-md ${g.bg} text-white flex items-center justify-center shrink-0">
+                      ${icon(g.ic, 'w-3.5 h-3.5')}
+                    </span>
                     <span class="font-display font-bold text-[11px] text-ink truncate">${g.title}</span>
-                    ${g.clickable ? '<span data-c1-badge="game_card" class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0"></span>' : ''}
                   </div>
-                </button>
-              `).join('')}
+                `).join('')}
+              </div>
             </div>
 
-            <!-- Pop-up Phishing complet opac, delimitat separat dedesubt -->
-            <div class="max-w-md mx-auto bg-white rounded-2xl border border-red-200 shadow-md p-4 sm:p-5 space-y-3">
+            <!-- Pop-up Phishing compact, fără suprapunere -->
+            <div class="max-w-md mx-auto bg-white rounded-xl border border-red-200 shadow-sm p-3 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <button type="button" data-c1-id="fake_timer" onclick="onCase1ElementClick('fake_timer')"
-                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amberBg border border-amber-300 text-amberEdu font-mono text-xs font-bold transition">
+                <button type="button" data-c1-id="fake_timer" onclick="onCase1Tap('fake_timer')"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amberBg border border-amber-300 text-amberEdu font-mono text-[11px] font-bold transition">
                   ${icon('clock', 'w-3.5 h-3.5')}
                   <span>Oferta expiră în 00:47!</span>
-                  <span data-c1-badge="fake_timer" class="hidden text-[10px] font-sans font-bold px-1.5 py-0.5 rounded-full"></span>
+                  <span data-c1-badge="fake_timer" class="hidden"></span>
                 </button>
-                <button type="button" onclick="onCase1ElementClick('close_x')" title="Închide fereastra"
-                  class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition">
+                <button type="button" data-c1-id="close_x" onclick="onCase1Tap('close_x')" title="Închide fereastra"
+                  class="inline-flex items-center gap-1 p-1.5 rounded-lg border border-transparent hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition">
                   ${icon('x', 'w-4 h-4')}
+                  <span data-c1-badge="close_x" class="hidden"></span>
                 </button>
               </div>
 
-              <button type="button" data-c1-id="promo_msg" onclick="onCase1ElementClick('promo_msg')"
-                class="w-full p-3.5 rounded-xl bg-red-50/70 border border-red-200 text-center space-y-1 transition">
-                <div class="w-9 h-9 mx-auto rounded-full bg-dangerEdu/10 text-dangerEdu flex items-center justify-center">
-                  ${icon('gift', 'w-5 h-5')}
+              <button type="button" data-c1-id="promo_msg" onclick="onCase1Tap('promo_msg')"
+                class="w-full p-2.5 rounded-xl bg-red-50/70 border border-red-200 text-center space-y-0.5 transition">
+                <div class="flex items-center justify-center gap-1.5">
+                  <span class="w-6 h-6 rounded-full bg-dangerEdu/10 text-dangerEdu flex items-center justify-center">
+                    ${icon('gift', 'w-3.5 h-3.5')}
+                  </span>
+                  <span class="font-display font-extrabold text-xs sm:text-sm text-ink">
+                    FELICITĂRI! Vizitator #1.000.000!
+                  </span>
                 </div>
-                <div class="font-display font-extrabold text-sm sm:text-base text-ink">
-                  FELICITĂRI! Ești vizitatorul #1.000.000!
-                </div>
-                <p class="text-xs text-slate-600">Ai câștigat un telefon nou gratuit!</p>
-                <span data-c1-badge="promo_msg" class="hidden inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+                <p class="text-[11px] text-slate-600">Ai câștigat un telefon nou gratuit!</p>
+                <div class="flex justify-center pt-0.5"><span data-c1-badge="promo_msg" class="hidden"></span></div>
               </button>
 
-              <button type="button" data-c1-id="popup_url" onclick="onCase1ElementClick('popup_url')"
-                class="w-full px-3 py-2 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-between gap-2 font-mono text-[11px] text-dangerEdu transition">
+              <button type="button" data-c1-id="popup_url" onclick="onCase1Tap('popup_url')"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-between gap-2 font-mono text-[11px] text-dangerEdu transition">
                 <span class="flex items-center gap-1.5 truncate">
                   ${icon('link', 'w-3.5 h-3.5 shrink-0')}
                   <span class="truncate">http://premii-gratis-win99.xyz/claim</span>
                 </span>
-                <span data-c1-badge="popup_url" class="hidden text-[10px] font-sans font-bold px-2 py-0.5 rounded-full shrink-0"></span>
+                <span data-c1-badge="popup_url" class="hidden"></span>
               </button>
 
-              <button type="button" data-c1-id="form_fields" onclick="onCase1ElementClick('form_fields')"
-                class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-1.5 transition">
+              <button type="button" data-c1-id="form_fields" onclick="onCase1Tap('form_fields')"
+                class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-left space-y-1 transition">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="block text-[11px] font-semibold text-slate-700">Date pentru livrarea premiului:</span>
-                  <span data-c1-badge="form_fields" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+                  <span class="text-[11px] font-semibold text-slate-700">Date pentru livrarea premiului:</span>
+                  <span data-c1-badge="form_fields" class="hidden"></span>
                 </div>
-                <div class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-500">
+                <div class="px-2 py-1 rounded-lg bg-white border border-slate-300 text-[11px] text-slate-500">
                   Adresa de acasă, telefonul și datele cardului
                 </div>
               </button>
 
-              <button type="button" data-c1-id="download_exe" onclick="onCase1ElementClick('download_exe')"
-                class="w-full py-3 px-4 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
-                ${icon('download', 'w-4 h-4 text-white')}
-                <span>Descarcă Premiu_Gratis.exe</span>
-                <span data-c1-badge="download_exe" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-dangerEdu"></span>
-              </button>
+              <div class="space-y-1">
+                <button type="button" data-c1-id="download_exe" onclick="onCase1Tap('download_exe')"
+                  class="w-full py-2.5 px-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                  ${icon('download', 'w-4 h-4 text-white')}
+                  <span>Descarcă Premiu_Gratis.exe</span>
+                  <span data-c1-badge="download_exe" class="hidden"></span>
+                </button>
+                <p id="c1-exe-note" class="hidden text-[11px] font-semibold text-dangerEdu text-center">
+                  Fișierele .exe din reclame pot instala programe malițioase (viruși).
+                </p>
+              </div>
             </div>
           </div>
         </div>
-
-        <!-- Panou inline de micro-reflecție & feedback (Cazul 1) -->
-        <div id="case1-reflect-box" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-3 no-anchor"></div>
-        <div id="case1-feedback-box" class="hidden rounded-xl border p-4 space-y-2 no-anchor"></div>
       `;
     }
 
@@ -1902,21 +1899,21 @@
       wrap.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-display font-bold text-lg text-ink">Cazul 2: Chat într-un joc online</h3>
-            <p class="text-xs text-muted">Apasă <strong>doar pe mesajele dubioase</strong> trimise de <strong>ProGamer_99</strong> și alege motivul.</p>
+            <h3 class="font-display font-bold text-sm sm:text-base text-ink">Cazul 2: Chat într-un joc online</h3>
+            <p class="text-[11px] sm:text-xs text-muted">Apasă direct pe cele <strong>4 mesaje dubioase</strong> trimise de <strong>ProGamer_99</strong>.</p>
           </div>
-          <span class="text-xs font-semibold px-3 py-1 rounded-full bg-dangerBg border border-red-200 text-dangerEdu">
-            Mesaje dubioase identificate: <strong id="case2-suspect-count" class="font-mono">0</strong> / 4
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-dangerBg border border-red-200 text-dangerEdu">
+            Dubioase: <strong id="case2-suspect-count" class="font-mono">0</strong> / 4
           </span>
         </div>
 
         <div class="rounded-xl border border-slate-300 overflow-hidden bg-white shadow-sm no-anchor">
-          <div class="px-4 py-3 bg-white border-b border-slate-200 flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center">
-              ${icon('user', 'w-5 h-5')}
+          <div class="px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center">
+              ${icon('user', 'w-4 h-4')}
             </div>
             <div>
-              <div class="font-display font-bold text-sm text-ink">ProGamer_99</div>
+              <div class="font-display font-bold text-xs sm:text-sm text-ink">ProGamer_99</div>
               <div class="text-[11px] text-muted flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span>Online în joc · Chat privat</span>
@@ -1924,44 +1921,43 @@
             </div>
           </div>
 
-          <div class="p-4 space-y-3 bg-white max-h-[390px] overflow-y-auto custom-scroll no-anchor">
+          <div class="p-3 sm:p-4 space-y-2.5 bg-white max-h-[420px] overflow-y-auto custom-scroll no-anchor">
             ${CASE2_MESSAGES.map(m => `
               <div class="flex justify-start">
-                <button type="button" data-c2-id="${m.id}" onclick="onCase2MessageClick('${m.id}')"
-                  class="max-w-[70%] text-left px-3.5 py-2.5 rounded-2xl rounded-tl-sm border bg-[#F8FAFC] border-[#E2E8F0] hover:border-royal/50 transition">
-                  <p class="text-sm text-ink leading-snug break-words">${escapeHtml(m.text)}</p>
-                  <div class="mt-1.5 flex items-center justify-between gap-3">
-                    <span data-c2-badge="${m.id}" class="hidden text-[11px] font-semibold"></span>
-                    <span class="text-[10px] font-mono text-slate-400 ml-auto">${m.time}</span>
+                <button type="button" data-c2-id="${m.id}" onclick="onCase2Tap('${m.id}')"
+                  class="max-w-[82%] sm:max-w-[70%] text-left rounded-2xl rounded-tl-sm border bg-[#F8FAFC] border-[#E2E8F0] hover:border-royal/50 transition overflow-hidden">
+                  <div class="px-3.5 py-2.5">
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <span data-c2-badge="${m.id}" class="hidden"></span>
+                      <span class="text-[10px] font-mono text-slate-400 ml-auto shrink-0">${m.time}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-ink leading-snug break-words">${escapeHtml(m.text)}</p>
                   </div>
+                  <div data-c2-strip="${m.id}" class="hidden px-3 py-1 bg-red-600 text-white text-[11px] font-semibold flex items-center gap-1.5"></div>
                 </button>
               </div>
             `).join('')}
           </div>
         </div>
-
-        <!-- Panou inline de micro-reflecție & feedback (Cazul 2) -->
-        <div id="case2-reflect-box" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-3 no-anchor"></div>
-        <div id="case2-feedback-box" class="hidden rounded-xl border p-4 space-y-2 no-anchor"></div>
       `;
     }
 
     function buildCase3DOM() {
       const wrap = document.getElementById('case-wrap-3');
       wrap.innerHTML = `
-        <div class="space-y-5">
+        <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-display font-bold text-lg text-ink">Cazul 3: Laboratorul de Parole</h3>
+              <h3 class="font-display font-bold text-base text-ink">Cazul 3: Laboratorul de Parole</h3>
               <p class="text-xs text-muted">Testează parole demonstrative și observă cum crește siguranța pe baza entropiei.</p>
             </div>
-            <span class="text-xs font-medium px-3 py-1 rounded-full bg-amberBg border border-amber-200 text-amberEdu">
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-amberBg border border-amber-200 text-amberEdu">
               Nu introduce parola ta reală
             </span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-medium text-muted mr-1">Exemple rapide:</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-medium text-muted mr-1">Exemple:</span>
             ${['123456', 'andrei2014', 'Pisica#26!', 'Munte!Albastru9#'].map(ex => `
               <button type="button" onclick="setLabPw('${ex}')"
                 class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 font-mono text-xs font-medium text-slate-700 transition">
@@ -1973,14 +1969,14 @@
           <div class="relative">
             <input id="lab-pw-input" type="text" value="123456" oninput="evalLabPw(this.value)"
               placeholder="Scrie o parolă de test..."
-              class="w-full px-4 py-3 pr-12 rounded-xl bg-white border border-slate-300 font-mono text-base sm:text-lg font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal" />
+              class="w-full px-4 py-2.5 pr-12 rounded-xl bg-white border border-slate-300 font-mono text-base font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal" />
             <button id="btn-toggle-pw-vis" type="button" onclick="toggleLabPwVis()" title="Arată / Ascunde"
               class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
               ${icon('eye', 'w-4 h-4')}
             </button>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
               <span id="lab-pw-strength" class="text-dangerEdu">Slabă</span>
               <span id="lab-pw-time" class="font-mono text-xs text-muted">Timp estimat de spargere: Instantaneu</span>
@@ -1990,8 +1986,8 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 px-4 py-2">
-            <div class="text-xs font-semibold uppercase tracking-wider text-muted py-2 border-b border-slate-100">
+          <div class="bg-white rounded-xl border border-slate-200 px-4 py-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted py-2 border-b border-slate-100">
               Criterii pentru o parolă sigură
             </div>
             <ul id="lab-pw-checklist" class="divide-y divide-slate-100"></ul>
@@ -2001,54 +1997,67 @@
       evalLabPw('123456');
     }
 
+    // Highlight PUTERNIC și VIZIBIL în Cazul 1
     function applyCase1Visual(id) {
       const item = CASE1_ELEMENTS[id];
       if (!item) return;
       const el = document.querySelector(`[data-c1-id="${id}"]`);
       const badge = document.querySelector(`[data-c1-badge="${id}"]`);
+      if (!el) return;
+
       if (item.isSuspicious) {
-        if (el) el.classList.add('ring-2', 'ring-dangerEdu', 'ring-offset-1');
-        if (badge) {
-          badge.classList.remove('hidden');
-          badge.textContent = 'Dubios găsit';
-          if (id !== 'download_exe') {
-            badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-dangerBg text-dangerEdu border border-red-200 shrink-0';
+        if (id === 'download_exe') {
+          el.classList.add('ring-4', 'ring-red-300', 'border-2', 'border-white', 'shadow-md');
+          if (badge) {
+            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white text-red-700 text-[10px] font-extrabold shrink-0 shadow-xs';
+            badge.innerHTML = `${icon('check', 'w-3 h-3')}<span>DUBIOS</span>`;
+          }
+          const exeNote = document.getElementById('c1-exe-note');
+          if (exeNote) exeNote.classList.remove('hidden');
+        } else {
+          el.classList.remove('bg-amberBg', 'bg-red-50/70', 'bg-slate-100', 'bg-slate-50', 'border-amber-300', 'border-red-200', 'border-slate-200');
+          el.classList.add('border-2', 'border-red-600', 'bg-red-100', 'ring-2', 'ring-red-500/40');
+          if (badge) {
+            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold shrink-0 shadow-xs';
+            badge.innerHTML = `${icon('check', 'w-3 h-3')}<span>DUBIOS</span>`;
           }
         }
       } else {
-        if (el) el.classList.add('ring-2', 'ring-emeraldEdu', 'ring-offset-1');
+        el.classList.remove('border-transparent', 'bg-slate-100', 'hover:border-slate-300');
+        el.classList.add('border-2', 'border-emerald-600', 'bg-emerald-50');
         if (badge) {
-          badge.classList.remove('hidden');
-          badge.textContent = 'Sigur';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emeraldBg text-emeraldEdu border border-emerald-200 shrink-0';
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0';
+          badge.innerHTML = `${icon('check', 'w-3 h-3')}<span>Sigur</span>`;
         }
       }
     }
 
+    // Highlight PUTERNIC și VIZIBIL în Cazul 2
     function applyCase2Visual(id) {
       const msg = CASE2_MESSAGES.find(m => m.id === id);
       if (!msg) return;
       const btn = document.querySelector(`[data-c2-id="${id}"]`);
       const badge = document.querySelector(`[data-c2-badge="${id}"]`);
+      const strip = document.querySelector(`[data-c2-strip="${id}"]`);
+      if (!btn) return;
+
       if (msg.isDangerous) {
-        if (btn) {
-          btn.classList.remove('bg-[#F8FAFC]', 'border-[#E2E8F0]');
-          btn.classList.add('bg-dangerBg', 'border-red-300');
-        }
+        btn.classList.remove('bg-[#F8FAFC]', 'border-[#E2E8F0]', 'border');
+        btn.classList.add('bg-red-100', 'border-2', 'border-red-600', 'shadow-sm', 'ring-2', 'ring-red-500/30');
         if (badge) {
-          badge.classList.remove('hidden');
-          badge.className = 'text-[11px] font-semibold text-dangerEdu';
-          badge.textContent = 'Dubios identificat';
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold';
+          badge.innerHTML = `${icon('alertTriangle', 'w-3 h-3')}<span>DUBIOS</span>`;
+        }
+        if (strip) {
+          strip.classList.remove('hidden');
+          strip.innerHTML = `${icon('shieldAlert', 'w-3.5 h-3.5 text-white')}<span>${escapeHtml(msg.shortReason)}</span>`;
         }
       } else {
-        if (btn) {
-          btn.classList.remove('bg-[#F8FAFC]', 'border-[#E2E8F0]');
-          btn.classList.add('bg-emeraldBg', 'border-emerald-300');
-        }
+        btn.classList.remove('bg-[#F8FAFC]', 'border-[#E2E8F0]', 'border');
+        btn.classList.add('bg-emerald-50', 'border-2', 'border-emerald-600');
         if (badge) {
-          badge.classList.remove('hidden');
-          badge.className = 'text-[11px] font-semibold text-emeraldEdu';
-          badge.textContent = 'Mesaj sigur';
+          badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold';
+          badge.innerHTML = `${icon('check', 'w-3 h-3')}<span>Sigur</span>`;
         }
       }
     }
@@ -2076,203 +2085,148 @@
       updateSimulatorCounters();
     }
 
-    function isCooldownActive() {
-      if (Date.now() < cooldownUntil) {
-        showToast('Așteaptă finalul pauzei de reflecție (3s) înainte de a analiza alt element.', 'warn');
-        return true;
-      }
-      return false;
+    function setSimulatorButtonsDisabled(disabled) {
+      document.querySelectorAll('[data-c1-id], [data-c2-id]').forEach(el => {
+        if (el.tagName === 'BUTTON') el.disabled = disabled;
+        el.style.pointerEvents = disabled ? 'none' : '';
+      });
     }
 
-    function startReflectionCooldown(caseNum, explanationText) {
-      const fbBox = document.getElementById(`case${caseNum}-feedback-box`);
-      const reflectBox = document.getElementById(`case${caseNum}-reflect-box`);
-      if (reflectBox) reflectBox.classList.add('hidden');
-      if (!fbBox) return;
-
-      fbBox.className = 'rounded-xl border border-emerald-300 bg-emeraldBg p-4 space-y-2 no-anchor';
-      fbBox.innerHTML = `
+    // Bară fixă discretă jos: 4.5s pentru dubios, 3s cu countdown anti-spam pentru sigur
+    function showDangerFeedbackBar(explanation) {
+      if (feedbackHideTimeout) clearTimeout(feedbackHideTimeout);
+      if (cooldownInterval) { clearInterval(cooldownInterval); cooldownInterval = null; }
+      const bar = document.getElementById('sim-feedback-bar');
+      bar.className = 'fixed bottom-3 left-3 right-3 max-w-lg mx-auto z-40 rounded-xl shadow-lg border-2 border-red-600 bg-red-50 text-ink p-3.5 transition-all';
+      bar.innerHTML = `
         <div class="flex items-start gap-2.5">
-          ${icon('shieldCheck', 'w-5 h-5 text-emeraldEdu mt-0.5')}
-          <div class="flex-1 space-y-1">
-            <div class="font-display font-bold text-sm text-emeraldEdu">Element sigur (normal)</div>
-            <p class="text-xs sm:text-sm text-ink leading-relaxed">${escapeHtml(explanationText)}</p>
+          <div class="w-6 h-6 rounded-lg bg-red-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+            ${icon('shieldAlert', 'w-3.5 h-3.5')}
           </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-display font-bold text-xs text-red-700">Indiciu dubios găsit!</div>
+            <p class="text-xs text-ink leading-snug mt-0.5">${escapeHtml(explanation)}</p>
+          </div>
+          <button type="button" onclick="hideSimFeedbackBar()" class="p-1 rounded-lg hover:bg-red-100 text-red-700 shrink-0" aria-label="Închide">
+            ${icon('x', 'w-4 h-4')}
+          </button>
         </div>
-        <div class="space-y-1 pt-1">
-          <div id="cooldown-label-${caseNum}" class="text-[11px] font-semibold text-emeraldEdu">Pauză de reflecție înainte de următoarea selecție: 3s</div>
+      `;
+      feedbackHideTimeout = setTimeout(hideSimFeedbackBar, 4500);
+    }
+
+    function showSafeCooldownBar(explanation) {
+      if (feedbackHideTimeout) clearTimeout(feedbackHideTimeout);
+      if (cooldownInterval) clearInterval(cooldownInterval);
+
+      const durationMs = 3000;
+      cooldownUntil = Date.now() + durationMs;
+      setSimulatorButtonsDisabled(true);
+
+      const bar = document.getElementById('sim-feedback-bar');
+      bar.className = 'fixed bottom-3 left-3 right-3 max-w-lg mx-auto z-40 rounded-xl shadow-lg border-2 border-emerald-600 bg-emerald-50 text-ink p-3.5 transition-all';
+      bar.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex items-start gap-2.5">
+            <div class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              ${icon('shieldCheck', 'w-3.5 h-3.5')}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-xs text-emerald-800">Element sigur – citește atent!</span>
+                <span id="sim-cooldown-pill" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">3s</span>
+              </div>
+              <p class="text-xs text-ink leading-snug mt-0.5">${escapeHtml(explanation)}</p>
+            </div>
+          </div>
           <div class="w-full h-1.5 rounded-full bg-emerald-200 overflow-hidden">
-            <div id="cooldown-bar-${caseNum}" class="h-full bg-emeraldEdu transition-all duration-100" style="width: 100%"></div>
+            <div id="sim-cooldown-progress" class="h-full bg-emerald-600 transition-all duration-100" style="width: 100%"></div>
           </div>
         </div>
       `;
 
-      // Dezactivează temporar butoanele din simulator pentru 3 secunde
-      const selector = caseNum === 1 ? '[data-c1-id]' : '[data-c2-id]';
-      document.querySelectorAll(selector).forEach(b => { b.disabled = true; });
-
-      const durationMs = 3000;
-      cooldownUntil = Date.now() + durationMs;
-      if (cooldownTimer) clearInterval(cooldownTimer);
-
-      cooldownTimer = setInterval(() => {
+      cooldownInterval = setInterval(() => {
         const rem = Math.max(0, cooldownUntil - Date.now());
-        const bar = document.getElementById(`cooldown-bar-${caseNum}`);
-        const lbl = document.getElementById(`cooldown-label-${caseNum}`);
-        if (bar) bar.style.width = `${(rem / durationMs) * 100}%`;
+        const prog = document.getElementById('sim-cooldown-progress');
+        const pill = document.getElementById('sim-cooldown-pill');
+        if (prog) prog.style.width = `${(rem / durationMs) * 100}%`;
         if (rem > 0) {
-          if (lbl) lbl.textContent = `Pauză de reflecție înainte de următoarea selecție: ${Math.ceil(rem / 1000)}s`;
+          if (pill) pill.textContent = `${Math.ceil(rem / 1000)}s`;
         } else {
-          clearInterval(cooldownTimer);
-          cooldownTimer = null;
-          if (lbl) lbl.textContent = 'Poți continua analiza!';
-          document.querySelectorAll(selector).forEach(b => { b.disabled = false; });
+          clearInterval(cooldownInterval);
+          cooldownInterval = null;
+          setSimulatorButtonsDisabled(false);
+          hideSimFeedbackBar();
         }
       }, 100);
     }
 
-    function renderInlineReflectPanel(caseNum, quoteText, hintText = '') {
-      const box = document.getElementById(`case${caseNum}-reflect-box`);
-      const fb = document.getElementById(`case${caseNum}-feedback-box`);
-      if (fb) fb.classList.add('hidden');
-      if (!box) return;
-
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-2 font-display font-bold text-sm text-royal">
-            ${icon('helpCircle', 'w-4 h-4')}
-            <span>De ce crezi că este dubios?</span>
-          </div>
-          <button type="button" onclick="cancelInlineReflect(${caseNum})"
-            class="text-xs font-semibold text-slate-500 hover:text-ink px-2 py-0.5 rounded-lg hover:bg-blue-100">
-            Anulează
-          </button>
-        </div>
-        <p class="text-xs sm:text-sm font-medium text-ink bg-white px-3 py-2 rounded-lg border border-blue-200">${escapeHtml(quoteText)}</p>
-        ${hintText ? `<p class="text-xs font-semibold text-amberEdu">${escapeHtml(hintText)}</p>` : ''}
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          ${REFLECT_REASONS.map(r => `
-            <button type="button" onclick="submitInlineReflect(${caseNum}, '${r.key}')"
-              class="px-3 py-2.5 rounded-xl bg-white hover:bg-royal hover:text-white border border-blue-200 text-xs font-semibold text-ink shadow-xs transition text-left sm:text-center">
-              ${r.label}
-            </button>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function cancelInlineReflect(caseNum) {
-      if (caseNum === 1) pendingCase1Item = null;
-      if (caseNum === 2) pendingCase2Item = null;
-      const box = document.getElementById(`case${caseNum}-reflect-box`);
-      if (box) box.classList.add('hidden');
-    }
-
-    function onCase1ElementClick(id) {
-      if (case1Resolved[id]) return;
-      if (isCooldownActive()) return;
+    function onCase1Tap(id) {
+      if (Date.now() < cooldownUntil) return;
       const item = CASE1_ELEMENTS[id];
       if (!item) return;
-      pendingCase1Item = id;
-      renderInlineReflectPanel(1, item.label);
-    }
 
-    function onCase2MessageClick(id) {
-      if (case2Resolved[id]) return;
-      if (isCooldownActive()) return;
-      const msg = CASE2_MESSAGES.find(m => m.id === id);
-      if (!msg) return;
-      pendingCase2Item = id;
-      renderInlineReflectPanel(2, `„${msg.text}”`);
-    }
+      // Dacă era deja rezolvat, reafișează scurt explicația fără cooldown
+      if (case1Resolved[id]) {
+        if (item.isSuspicious) showDangerFeedbackBar(item.explanation);
+        return;
+      }
 
-    function submitInlineReflect(caseNum, reasonKey) {
-      if (caseNum === 1 && pendingCase1Item) {
-        const id = pendingCase1Item;
-        const item = CASE1_ELEMENTS[id];
-        if (!item) return;
+      case1Resolved[id] = true;
+      applyCase1Visual(id);
+      updateSimulatorCounters();
+      saveLocalProgress();
 
-        if (!item.isSuspicious) {
-          case1Resolved[id] = true;
-          pendingCase1Item = null;
-          applyCase1Visual(id);
-          saveLocalProgress();
-          startReflectionCooldown(1, item.explanation);
-          return;
-        }
-
-        if (reasonKey !== item.expectedReason) {
-          renderInlineReflectPanel(1, item.label, 'Acest element este într-adevăr dubios, dar alege motivul care îl descrie cel mai bine!');
-          return;
-        }
-
-        case1Resolved[id] = true;
-        pendingCase1Item = null;
-        applyCase1Visual(id);
-        updateSimulatorCounters();
-        saveLocalProgress();
-        document.getElementById('case1-reflect-box').classList.add('hidden');
-        const fb = document.getElementById('case1-feedback-box');
-        fb.className = 'rounded-xl border border-red-200 bg-dangerBg p-4 space-y-1 no-anchor';
-        fb.innerHTML = `
-          <div class="flex items-center gap-2 font-display font-bold text-sm text-dangerEdu">
-            ${icon('shieldAlert', 'w-4 h-4')}
-            <span>Indiciu dubios confirmat!</span>
-          </div>
-          <p class="text-xs sm:text-sm text-ink leading-relaxed">${escapeHtml(item.explanation)}</p>
-        `;
-      } else if (caseNum === 2 && pendingCase2Item) {
-        const id = pendingCase2Item;
-        const msg = CASE2_MESSAGES.find(m => m.id === id);
-        if (!msg) return;
-
-        if (!msg.isDangerous) {
-          case2Resolved[id] = true;
-          pendingCase2Item = null;
-          applyCase2Visual(id);
-          saveLocalProgress();
-          startReflectionCooldown(2, msg.explanation);
-          return;
-        }
-
-        if (reasonKey !== msg.expectedReason) {
-          renderInlineReflectPanel(2, `„${msg.text}”`, 'Acest mesaj este într-adevăr periculos, dar alege categoria de risc potrivită!');
-          return;
-        }
-
-        case2Resolved[id] = true;
-        pendingCase2Item = null;
-        applyCase2Visual(id);
-        updateSimulatorCounters();
-        saveLocalProgress();
-        document.getElementById('case2-reflect-box').classList.add('hidden');
-        const fb = document.getElementById('case2-feedback-box');
-        fb.className = 'rounded-xl border border-red-200 bg-dangerBg p-4 space-y-1 no-anchor';
-        fb.innerHTML = `
-          <div class="flex items-center gap-2 font-display font-bold text-sm text-dangerEdu">
-            ${icon('shieldAlert', 'w-4 h-4')}
-            <span>Mesaj periculos confirmat!</span>
-          </div>
-          <p class="text-xs sm:text-sm text-ink leading-relaxed">${escapeHtml(msg.explanation)}</p>
-        `;
+      if (item.isSuspicious) {
+        showDangerFeedbackBar(item.explanation);
+      } else {
+        showSafeCooldownBar(item.explanation);
       }
     }
 
-    // Tab-uri elev
+    function onCase2Tap(id) {
+      if (Date.now() < cooldownUntil) return;
+      const msg = CASE2_MESSAGES.find(m => m.id === id);
+      if (!msg) return;
+
+      if (case2Resolved[id]) {
+        if (msg.isDangerous) showDangerFeedbackBar(msg.explanation);
+        return;
+      }
+
+      case2Resolved[id] = true;
+      applyCase2Visual(id);
+      updateSimulatorCounters();
+      saveLocalProgress();
+
+      if (msg.isDangerous) {
+        showDangerFeedbackBar(msg.explanation);
+      } else {
+        showSafeCooldownBar(msg.explanation);
+      }
+    }
+
+    // Tab-uri elev (4 tab-uri compacte)
     function switchStudentTab(tab) {
-      ['case1', 'case2', 'case3', 'submit', 'board'].forEach(t => {
+      hideSimFeedbackBar();
+      ['case1', 'case2', 'case3', 'board'].forEach(t => {
         document.getElementById(`student-panel-${t}`).classList.add('hidden');
         const b = document.getElementById(`s-tab-${t}`);
-        b.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
+        b.className = 'px-1.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-center gap-1 truncate';
       });
       document.getElementById(`student-panel-${tab}`).classList.remove('hidden');
       const activeBtn = document.getElementById(`s-tab-${tab}`);
-      activeBtn.className = 'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-royal text-white shadow-sm transition';
+      activeBtn.className = 'px-1.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-royal text-white shadow-xs transition flex items-center justify-center gap-1 truncate';
 
-      // Sincronizează selectorul de caz în formular
-      const sel = document.getElementById('sub-case');
-      if (sel && tab.startsWith('case')) sel.value = tab.replace('case', '');
+      // Afișează formularul de trimitere sub simulatoare (case1, case2, case3), îl ascunde pe Tablă
+      const subSection = document.getElementById('student-submit-section');
+      if (tab === 'board') {
+        subSection.classList.add('hidden');
+      } else {
+        subSection.classList.remove('hidden');
+        const sel = document.getElementById('sub-case');
+        if (sel) sel.value = tab.replace('case', '');
+      }
     }
 
     // Laborator Parole (Cazul 3)
@@ -2334,7 +2288,7 @@
       }
 
       listEl.innerHTML = checks.map(c => `
-        <li class="py-2.5 flex items-center gap-3 text-sm ${c.ok ? 'text-ink font-medium' : 'text-slate-500'}">
+        <li class="py-2 flex items-center gap-3 text-xs sm:text-sm ${c.ok ? 'text-ink font-medium' : 'text-slate-500'}">
           ${c.ok ? icon('checkCircle', 'w-4 h-4 text-[#059669]') : icon('circle', 'w-4 h-4 text-[#CBD5E1]')}
           <span>${c.label}</span>
         </li>
@@ -2342,7 +2296,7 @@
     }
 
     // ---------------------------------------------------------
-    // 9. TRIMITERE POSTARE (CU POARTĂ STRICTĂ) & ACȚIUNI PROFESOR
+    // 9. TRIMITERE POSTARE (POARTĂ STRICTĂ) & ACȚIUNI PROFESOR
     // ---------------------------------------------------------
     function setSubmitCategory(cat) {
       document.getElementById('sub-category').value = cat;
@@ -2352,13 +2306,13 @@
       const txt = document.getElementById('sub-text');
 
       if (cat === 'pericol') {
-        btnP.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-dangerEdu text-white border border-dangerEdu shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5';
-        btnR.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5';
+        btnP.className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-dangerEdu text-white border border-dangerEdu shadow-xs transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1';
+        btnR.className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1';
         lbl.textContent = 'Pericolul identificat (O1)';
-        txt.placeholder = 'Ex: Pop-up-ul cere adresa de acasă și îndeamnă să descarci un fișier .exe...';
+        txt.placeholder = 'Ex: Pop-up-ul cere adresa și te pune să descarci un fișier .exe...';
       } else {
-        btnR.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-emeraldEdu text-white border border-emeraldEdu shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5';
-        btnP.className = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5';
+        btnR.className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-emeraldEdu text-white border border-emeraldEdu shadow-xs transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1';
+        btnP.className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1';
         lbl.textContent = 'Regula de siguranță propusă (O2)';
         txt.placeholder = 'Ex: Nu oferim adresa sau școala persoanelor cunoscute doar online...';
       }
@@ -2416,35 +2370,38 @@
 
     // Acțiuni Cronometru & Stare Profesor
     function toggleRoomTimer() {
-      if (roomState.running) {
-        pushStatePatch({ running: false, remainingSec: getDisplaySeconds() });
+      if (profRunning) {
+        const cur = computeTeacherSeconds();
+        putTeacherTimerState(false, cur);
       } else {
-        const currentSec = getDisplaySeconds();
-        const startFrom = currentSec > 0 ? currentSec : TOTAL_TIMER_SECONDS;
-        if (startFrom > SEQ2_SWITCH_SECONDS) autoSwitchedToSeq2 = false;
-        pushStatePatch({ running: true, remainingSec: startFrom });
+        const cur = computeTeacherSeconds();
+        const startFrom = cur > 0 ? cur : TOTAL_TIMER_SECONDS;
+        putTeacherTimerState(true, startFrom);
       }
     }
 
     function resetRoomTimer() {
-      autoSwitchedToSeq2 = false;
-      pushStatePatch({ running: false, remainingSec: TOTAL_TIMER_SECONDS, sequence: 1 });
+      putTeacherTimerState(false, TOTAL_TIMER_SECONDS);
       showToast('Cronometrul a fost resetat la 05:00.', 'info');
     }
 
-    function setActiveSequence(seq) {
-      if (seq === 2) autoSwitchedToSeq2 = true;
-      pushStatePatch({ sequence: seq, remainingSec: getDisplaySeconds() });
-    }
-
-    function toggleSubmissionsLock() {
-      const next = !roomState.submissionsLocked;
-      pushStatePatch({ submissionsLocked: next, remainingSec: getDisplaySeconds() });
-      showToast(next ? 'Trimiterile au fost blocate manual.' : 'Blocarea manuală a fost ridicată.', 'info');
+    async function toggleSubmissionsLock() {
+      manualLock = !manualLock;
+      syncTimerControlsUI();
+      try {
+        await fetch(`${roomBaseEndpoint()}/timer.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ manualLock })
+        });
+        showToast(manualLock ? 'Trimiterile au fost blocate manual.' : 'Blocarea manuală a fost ridicată.', 'info');
+      } catch (err) {
+        showToast('Eroare la actualizarea blocării.', 'danger');
+      }
     }
 
     function switchTeacherTab(tab) {
-      ['mod', 'board', 'participants', 'guide'].forEach(t => {
+      ['mod', 'board', 'guide', 'participants'].forEach(t => {
         document.getElementById(`teacher-panel-${t}`).classList.add('hidden');
         const btn = document.getElementById(`t-tab-${t}`);
         btn.className = 'shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
@@ -2552,12 +2509,12 @@
 
     async function confirmResetRoom() {
       try {
+        manualLock = false;
         await Promise.all([
           fetch(`${roomBaseEndpoint()}/posts.json`, { method: 'DELETE' }),
           fetch(`${roomBaseEndpoint()}/participants.json`, { method: 'DELETE' }),
-          pushStatePatch({ running: false, remainingSec: TOTAL_TIMER_SECONDS, sequence: 1, submissionsLocked: false })
+          putTeacherTimerState(false, TOTAL_TIMER_SECONDS)
         ]);
-        autoSwitchedToSeq2 = false;
         closeModal('modal-reset');
         showToast('Camera a fost resetată complet (postări, participanți, cronometru 05:00).', 'warn');
         syncFromFirebase();
@@ -2607,7 +2564,7 @@
     }
 
     // ---------------------------------------------------------
-    // 10. RANDARE DATE (MODERARE, TABLĂ, PARTICIPANȚI, PROIECTOR)
+    // 10. RANDARE DATE (MODERARE, TABLĂ, GHID, PARTICIPANȚI)
     // ---------------------------------------------------------
     const CASE_SHORT = { 1: 'Cazul 1 · Browser', 2: 'Cazul 2 · Chat', 3: 'Cazul 3 · Parole' };
 
@@ -2620,18 +2577,18 @@
       if (currentRole === 'student') {
         const mine = allPosts.filter(s => s.participantKey === participantKey || s.deviceId === deviceId);
         document.getElementById('my-subs-count').textContent = String(mine.length);
-        document.getElementById('my-subs-tab-badge').textContent = String(mine.length);
+        document.getElementById('board-tab-count').textContent = String(approved.length);
         const myList = document.getElementById('my-submissions-list');
         myList.innerHTML = mine.length === 0
           ? '<p class="text-xs text-muted">Nu ai trimis încă nimic. Când cronometrul pornește, trimite prima ta observație.</p>'
           : mine.map(item => {
             const st = item.status === 'approved'
-              ? { txt: 'Aprobată pe tablă', cls: 'bg-emeraldBg text-emeraldEdu border-emerald-200' }
+              ? { txt: 'Aprobată', cls: 'bg-emeraldBg text-emeraldEdu border-emerald-200' }
               : item.status === 'rejected'
                 ? { txt: 'Respinsă', cls: 'bg-dangerBg text-dangerEdu border-red-200' }
                 : { txt: 'În așteptare', cls: 'bg-amberBg text-amberEdu border-amber-200' };
             return `
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-semibold ${item.category === 'pericol' ? 'text-dangerEdu' : 'text-emeraldEdu'}">
                     ${item.category === 'pericol' ? 'O1 · Pericol' : 'O2 · Regulă'} · ${CASE_SHORT[item.caseNum] || ''}
@@ -2724,10 +2681,8 @@
             </div>
           `).join('');
 
-        // Tabla Aprobată completă (cu Edit, Star, Delete)
         document.getElementById('teacher-public-board-container').innerHTML = renderThreeColumnBoard(approved, true);
 
-        // Lista Participanți
         const partList = document.getElementById('teacher-participants-list');
         partList.innerHTML = allParticipants.length === 0
           ? '<div class="sm:col-span-2 lg:col-span-3 edu-card p-8 text-center text-sm text-muted">Niciun elev conectat încă în această cameră.</div>'
@@ -2745,7 +2700,6 @@
             </div>
           `).join('');
 
-        // Ghidul Clasei
         document.getElementById('teacher-guide-poster').innerHTML = renderGuideHtml(guideRules);
       }
 
@@ -2845,7 +2799,7 @@
             </div>
             <div class="p-4 space-y-3">
               ${rules.length === 0
-                ? '<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-muted text-center">Încă nu sunt reguli aprobate. Elevii vor propune reguli în Secvența 2.</div>'
+                ? '<div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-muted text-center">Încă nu sunt reguli aprobate. Elevii pot trimite reguli de siguranță O2.</div>'
                 : rules.map(r => renderBoardCard(r, allowActions)).join('')}
             </div>
           </div>
@@ -2882,14 +2836,13 @@
     }
 
     // ---------------------------------------------------------
-    // 11. INIȚIALIZARE LA ÎNCĂRCAREA PAGINII (SESSIONSTORAGE)
+    // 11. INIȚIALIZARE LA ÎNCĂRCARE (SESSIONSTORAGE V7)
     // ---------------------------------------------------------
     function bootApp() {
       hydrateStaticIcons();
       deviceId = getOrCreateDeviceId();
       startLocalTimerLoop();
 
-      // Parametri URL din Cod QR
       const params = new URLSearchParams(window.location.search);
       const urlRol = (params.get('rol') || '').toLowerCase();
       const urlCam = (params.get('camera') || '').trim().toUpperCase();
@@ -2903,7 +2856,6 @@
         document.getElementById('input-projector-room').value = urlCam;
       }
 
-      // Restaurare sesiune DOAR din sessionStorage (păstrează la F5, resetează la închiderea tab-ului)
       try {
         const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
         if (saved && saved.role && saved.role !== 'lobby') {
